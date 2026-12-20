@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   try {
     const upstream = await fetch(`${BASE}/search?q=${encodeURIComponent(q)}&limit=10`, {
       headers: { Authorization: `Bearer ${key}` },
-      cache: "no-store",
+      next: { revalidate: 300 },
     });
     const data = await upstream.json();
     if (!upstream.ok) return NextResponse.json({ error: data?.detail || data?.error || `StreamClout returned ${upstream.status}.` }, { status: upstream.status });
