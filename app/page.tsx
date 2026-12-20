@@ -20,10 +20,11 @@ const options: { days: Days; label: string; sub: string; style: string }[] = [
   { days: 2, label: "Two Day", sub: "Double the lineup", style: "two" },
   { days: 3, label: "Full Weekend", sub: "Three days of music", style: "weekend" }
 ];
-const lengths = [30, 45, 60, 75, 90, 120];
-const times = Array.from({ length: (CLOSE - OPEN) / 15 }, (_, i) => OPEN + i * 15);
+const lengths = Array.from({ length: 36 }, (_, i) => (i + 1) * 5);
+const times = Array.from({ length: (CLOSE - OPEN) / 5 }, (_, i) => OPEN + i * 5);
 const num = (n: number) => new Intl.NumberFormat("en-US").format(n);
 const compact = (n: number) => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+const normalizedName = (s: string) => s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 const spent = (p: Plan) => p.artists.reduce((sum, a) => sum + a.listeners, 0);
 const budget = (p: Plan) => p.days * DAILY_BUDGET;
 const remaining = (p: Plan) => budget(p) - spent(p);
@@ -189,6 +190,7 @@ export default function Home() {
   const [selectedDay, setSelectedDay] = useState(0);
   const [resetOpen, setResetOpen] = useState(false);
   const [searched, setSearched] = useState(false);
+  const [searchedQuery, setSearchedQuery] = useState("");
   const [manualOpen, setManualOpen] = useState(false);
   const [manualName, setManualName] = useState("");
   const [manualCost, setManualCost] = useState("");
@@ -295,7 +297,7 @@ export default function Home() {
     requestId.current++;
     detailId.current++;
     setPlan(null); setQuery(""); setResults([]); setDetail(null); setLoading(false);
-    setDetailLoading(null); setError(""); setSearched(false); setNotice(""); setResetOpen(false); setSelectedDay(0); setManualOpen(false); setManualError("");
+    setDetailLoading(null); setError(""); setSearched(false); setNotice(""); setResetOpen(false); setSelectedDay(0); setManualOpen(false); setManualError(""); setSearchedQuery("");
   }
   function changeStage(stage: Plan["stage"]) {
     setNotice("");
@@ -309,7 +311,7 @@ export default function Home() {
     if (!q) return;
     const current = ++requestId.current;
     detailId.current++;
-    setLoading(true); setDetailLoading(null); setError(""); setNotice(""); setResults([]); setDetail(null); setSearched(false);
+    setLoading(true); setDetailLoading(null); setError(""); setNotice(""); setResults([]); setDetail(null); setSearched(false); setSearchedQuery(q);
     try {
       const response = await fetch("/api/search?q=" + encodeURIComponent(q));
       const data = await response.json();
@@ -418,6 +420,8 @@ export default function Home() {
   }
 
   const bookedIds = new Set(plan?.artists.map((a) => a.id) ?? []);
+  const normalizedQuery = normalizedName(searchedQuery);
+  const hasNameMatch = !!normalizedQuery && results.some((a) => normalizedName(a.name).includes(normalizedQuery));
   const canBook = !!plan && !!detail && detail.listeners !== null && !bookedIds.has(detail.id) && remaining(plan) > 0 && detail.listeners <= remaining(plan);
   const unscheduled = plan?.artists.filter((a) => !plan.slots.some((s) => s.artistId === a.id)) ?? [];
   const daySlots = plan?.slots.filter((s) => s.day === selectedDay).sort((a, b) => a.start - b.start) ?? [];
@@ -482,7 +486,7 @@ export default function Home() {
               <button className="primary-btn full" disabled={!canBook} onClick={() => bookArtist(detail)}><Plus size={19}/>{detail.listeners === null ? "Listener count unavailable" : remaining(plan) <= 0 || detail.listeners > remaining(plan) ? "Over budget" : "Add to lineup"}</button>}
             {detail.listeners === null && <button className="inline-link" onClick={() => openManual(detail.name)}>Allocate a listener cost manually</button>}{detail.listeners !== null && !bookedIds.has(detail.id) && (detail.listeners > remaining(plan) || remaining(plan) <= 0) && <p className="warning-text">Not enough budget. Remove another artist to free up listeners.</p>}
           </div>}
-          {results.length > 0 ? <div className="results"><div className="results-heading"><h3>Search results</h3><span>{results.length} found</span></div>{results.map((artist) => <button key={artist.id} className={"result-row" + (detail?.id === artist.id ? " selected-result" : "")} onClick={() => viewArtist(artist)} disabled={detailLoading === artist.id}>
+          {results.length > 0 ? <div className="results">{searched && !hasNameMatch && <div className="manual-card mismatch-message" role="status"><strong>No artist name matches “{searchedQuery}”</strong><span>These results are suggestions. If your artist is missing, add them manually and choose their listener cost.</span><button className="secondary-btn" onClick={() => openManual(searchedQuery)}><Plus size={16}/> Add “{searchedQuery}” manually</button></div>}<div className="results-heading"><h3>{hasNameMatch ? "Search results" : "Possible matches"}</h3><span>{results.length} found</span></div>{results.map((artist) => <button key={artist.id} className={"result-row" + (detail?.id === artist.id ? " selected-result" : "")} onClick={() => viewArtist(artist)} disabled={detailLoading === artist.id}>
             <Avatar artist={artist} small/><div className="result-name"><strong>{artist.name}</strong>{artist.listeners !== null && <span>{num(artist.listeners)} monthly listeners</span>}</div>
             {bookedIds.has(artist.id) ? <span className="added"><Check size={16}/> Added</span> : <span className="result-action">{detailLoading === artist.id ? "Loading..." : "View"}<ChevronRight size={17}/></span>}
           </button>)}</div> : searched && !loading && <div className="empty-search"><Search size={26}/><strong>No matching artists found</strong><span>This artist may not be listed in our Spotify data. Try another name or add them manually.</span><button className="secondary-btn" onClick={() => openManual()}><Plus size={17}/> Add artist manually</button></div>}
@@ -496,7 +500,7 @@ export default function Home() {
       </div> : plan.stage === "schedule" ? <div className="workspace schedule-workspace">
         <section className="schedule-panel">
           <div className="section-heading schedule-heading"><div><h2>Festival schedule</h2><p>Set the time, length and day for each performance.</p></div><button className="secondary-btn" onClick={copySchedule} disabled={!plan.slots.length}><Copy size={16}/> Copy schedule</button></div>
-          <div className="day-tabs" aria-label="Festival day">{Array.from({ length: plan.days }, (_, day) => <button key={day} className={selectedDay === day ? "active" : ""} onClick={() => setSelectedDay(day)}><span>Day {day + 1}</span><span className="day-count">{plan.slots.filter((s) => s.day === day).length} sets</span></button>)}</div>
+          <div className="day-tabs" aria-label="Festival day">{Array.from({ length: plan.days }, (_, day) => <button key={day} className={selectedDay === day ? "active" : ""} onClick={() => setSelectedDay(day)}><span>Day {day + 1}</span><span className="day-count">{plan.slots.filter((s) => s.day === day).length} {plan.slots.filter((s) => s.day === day).length === 1 ? "set" : "sets"}</span></button>)}</div>
           <div className="day-summary"><span><Clock3 size={16}/> {daySlots.length ? time(daySlots[0].start) + " – " + time(Math.max(...daySlots.map((s) => s.start + s.duration))) : "No sets scheduled"}</span><span>{daySlots.length} {daySlots.length === 1 ? "set" : "sets"}</span></div>
           <div className="schedule-board" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
             {daySlots.length ? daySlots.map((slot) => {

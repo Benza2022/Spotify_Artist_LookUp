@@ -356,3 +356,5 @@ footer { margin-top:auto; padding:24px 25px 27px; color:#879087; font-size:11px;
   .poster-workspace { display:block; } .share-panel,.mobile-dock,.share-view-bottom { display:none!important; }
   .poster { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
 }
+
+.mismatch-message {margin-bottom:16px; color:#415e3a;} .mismatch-message strong {font-size:14px; overflow-wrap:anywhere;} .mismatch-message > span {font-size:12px; line-height:1.5;color:var(--muted);} .mismatch-message .secondary-btn {white-space:normal;overflow-wrap:anywhere;}
