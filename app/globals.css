@@ -239,3 +239,120 @@ footer { margin-top:auto; padding:24px 25px 27px; color:#879087; font-size:11px;
   .schedule-panel { border:0; padding:0; }
   .slot-card { break-inside:avoid; }
 }
+
+/* Phone-friendly editor, custom artist form and shareable poster. */
+.name-label { display:flex; align-items:center; gap:5px; color:#69766b; font-size:11px; font-weight:700; margin:0 0 3px; }
+.manual-prompt { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:12px 0 4px; color:var(--muted); font-size:12px; line-height:1.45; }
+.text-link,.inline-link { border:0; background:transparent; color:#38673b; font-size:12px; font-weight:800; padding:5px 0; display:inline-flex; align-items:center; gap:5px; text-align:left; }
+.text-link:hover,.inline-link:hover { text-decoration:underline; }
+.inline-link { display:flex; margin-top:7px; }
+.manual-card { padding:17px; border:1px solid #d0dfc3; background:#f5f8ef; border-radius:12px; margin:15px 0; display:flex; flex-direction:column; gap:12px; }
+.manual-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+.manual-heading h3 { font:700 20px "Space Grotesk",sans-serif; margin:0; letter-spacing:-.5px; }
+.manual-heading p { margin:5px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
+.manual-card label,.share-link-label { display:flex; flex-direction:column; gap:6px; color:#4d6350; font-size:12px; font-weight:700; }
+.manual-card input,.share-link-label input { background:#fff; border:1px solid #cbd7c4; border-radius:8px; padding:10px 12px; color:var(--ink); min-width:0; width:100%; font-size:14px; font-weight:400; }
+.allocation-note { font-size:12px; color:#61805b; }
+.lineup-remaining { padding-top:10px; margin-top:-6px; border-top:1px solid #ebeee7; }
+.lineup-remaining strong { color:#4c773a; }
+.slot-arrows { display:flex; align-items:center; gap:2px; flex-shrink:0; }
+.slot-arrows .icon-button { color:#4d7143; background:#e9f0e1; border:1px solid #d5e1cc; padding:7px; }
+.slot-arrows .icon-button:disabled { opacity:.36; }
+.slot-arrows .icon-button:not(:disabled):hover { background:#d1e4bf; }
+.poster-workspace { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; }
+.poster { background:#192620; color:#f6f7e9; border-radius:22px; padding:34px; overflow:hidden; position:relative; background-image:radial-gradient(ellipse at 100% 0,#304e37 0,transparent 48%), radial-gradient(ellipse at 0 100%,#233e2c 0,transparent 38%); }
+.poster-top { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#c4d3bd; font-size:12px; font-weight:600; }
+.poster-brand { display:flex; align-items:center; gap:7px; font:700 17px "Space Grotesk",sans-serif; color:var(--lime); }
+.poster h1 { max-width:95%; font:700 clamp(45px,8vw,105px)/1.02 "Space Grotesk",sans-serif; letter-spacing:-.065em; margin:27px 0 17px; color:var(--lime); overflow-wrap:anywhere; }
+.poster-metrics { display:flex; flex-wrap:wrap; gap:9px 20px; margin-bottom:29px; color:#c9d6c8; }
+.poster-metrics span { display:flex; align-items:center; gap:6px; font-size:13px; }
+.poster-days { display:grid; gap:12px; grid-template-columns:minmax(0,1fr); }
+.poster-days-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.poster-days-3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.poster-day { border:1px solid #5b795b; border-radius:12px; background:#25382b; padding:17px; min-width:0; }
+.poster-day h2,.poster-unplaced h2 { font:700 21px "Space Grotesk",sans-serif; color:#d6edbd; margin:0 0 13px; letter-spacing:-.5px; }
+.poster-act { border-top:1px solid #405744; padding:10px 0; display:flex; align-items:center; gap:10px; min-width:0; }
+.poster-act:last-child { padding-bottom:0; }
+.poster-act > div:last-child { min-width:0; flex:1; display:flex; flex-direction:column; gap:4px; }
+.poster-act strong { font:700 17px/1.18 "Space Grotesk",sans-serif; color:white; overflow-wrap:anywhere; }
+.poster-act span { color:#b8c9b4; font-size:12px; line-height:1.4; }
+.poster-act .avatar-small { width:44px; height:44px; }
+.poster-empty { margin:0; font-size:13px; color:#b8c9b4; }
+.poster-unplaced { margin-top:23px; }
+.poster-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:13px; }
+.poster-artist { display:flex; flex-direction:column; gap:7px; padding:10px; background:#2b4131; border:1px solid #4b674c; border-radius:10px; min-width:0; }
+.poster-artist .avatar { width:100%; aspect-ratio:1; height:auto; border-radius:7px; }
+.poster-artist strong { font:700 14px/1.2 "Space Grotesk",sans-serif; overflow-wrap:anywhere; }
+.poster-artist span { color:#b5c5b1; font-size:10px; }
+.poster-footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:9px; padding-top:17px; margin-top:23px; border-top:1px solid #4b674c; color:#b6c8b4; font-size:11px; }
+.share-panel { border:1px solid var(--line); border-radius:var(--radius); background:white; padding:24px; }
+.share-panel h2 { font:700 24px "Space Grotesk",sans-serif; margin:0 0 8px; letter-spacing:-.7px; }
+.share-panel p { color:var(--muted); font-size:14px; margin:0 0 17px; line-height:1.5; }
+.share-actions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.share-link-label { margin:0 0 15px; }
+.share-link-label input { max-width:100%; min-width:0; font-size:12px; color:#526b4f; }
+.share-view { max-width:1220px; padding:30px; width:100%; margin:0 auto; flex:1; }
+.share-view-bottom { display:flex; justify-content:center; padding:21px 0; }
+.share-view > .error-box { margin-bottom:16px; }
+.mobile-dock { display:none; }
+@media(max-width:860px) {
+  .poster-days-2,.poster-days-3 { grid-template-columns:minmax(0,1fr); }
+  .poster-act strong { font-size:19px; }
+}
+@media(max-width:640px) {
+  .planner-main { padding-bottom:98px; }
+  .header-inner { padding:0 14px; }
+  .stage-switch { gap:3px; }
+  .stage-switch button { min-width:0; gap:5px; padding:11px 7px; font-size:12px; }
+  .stage-switch button svg { width:16px; height:16px; flex-shrink:0; }
+  .search-form input,.manual-card input,.share-link-label input { font-size:16px; }
+  .search-form .primary-btn { min-height:44px; }
+  .primary-btn,.secondary-btn { min-height:44px; }
+  .search-form { padding:5px 5px 5px 10px; }
+  .search-form input::placeholder { font-size:12px; }
+  .manual-prompt { align-items:flex-start; }
+  .manual-prompt .text-link { flex-shrink:0; min-height:40px; }
+  .manual-prompt > span { padding-top:9px; }
+  .manual-card { padding:13px; }
+  .mobile-dock { display:flex; align-items:center; position:fixed; z-index:30; bottom:0; left:0; right:0; justify-content:space-between; gap:6px; padding:9px 12px max(9px,env(safe-area-inset-bottom)); background:#fff; border-top:1px solid var(--line); box-shadow:0 -6px 24px #19231e13; }
+  .mobile-dock > div { display:flex; flex-direction:column; gap:3px; min-width:0; flex:1; }
+  .mobile-dock strong { font:700 15px "Space Grotesk",sans-serif; color:#355a37; white-space:nowrap; }
+  .mobile-dock span { font-size:11px; color:var(--muted); }
+  .mobile-dock button { padding:10px 9px; font-size:12px; }
+  .mobile-dock button svg { display:none; }
+  .schedule-workspace .pool-panel { order:-1; }
+  .pool-panel .booked-list { max-height:236px; overflow:auto; }
+  .pool-row .grip { display:none; }
+  .add-set { width:44px; height:44px; }
+  .slot-card { padding:10px; }
+  .slot-artist { flex-wrap:wrap; gap:8px; }
+  .slot-artist > div:nth-child(2) { flex:1; }
+  .slot-arrows .icon-button { min-height:36px; min-width:34px; padding:6px; }
+  .slot-artist > .icon-button { min-width:30px; min-height:36px; }
+  .slot-controls label { font-size:11px; }
+  .slot-controls select { min-height:42px; font-size:12px; }
+  .slot-controls { gap:5px; }
+  .poster { border-radius:17px; padding:20px 15px; }
+  .poster-top { font-size:10px; gap:7px; }
+  .poster-brand { font-size:15px; }
+  .poster h1 { font-size:clamp(36px,11vw,59px); margin:22px 0 13px; }
+  .poster-metrics { gap:8px; margin-bottom:19px; }
+  .poster-metrics span { font-size:11px; }
+  .poster-day { padding:13px; }
+  .poster-act { padding:12px 0; }
+  .poster-act strong { font-size:17px; }
+  .poster-act span { font-size:11px; }
+  .poster-grid { grid-template-columns:repeat(auto-fill,minmax(95px,1fr)); gap:8px; }
+  .poster-artist { padding:8px; }
+  .poster-artist strong { font-size:13px; }
+  .share-panel { padding:18px; }
+  .share-panel h2 { font-size:22px; }
+  .share-actions { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+  .share-actions .primary-btn { grid-column:1/-1; }
+  .share-view { padding:18px 12px; }
+  .modal-buttons { flex-wrap:wrap; }
+}
+@media print {
+  .poster-workspace { display:block; } .share-panel,.mobile-dock,.share-view-bottom { display:none!important; }
+  .poster { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+}
