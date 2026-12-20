@@ -12,6 +12,7 @@ type Artist = {
   followers?: number;
   monthly_listeners?: number;
   genres?: string[];
+  genre_source?: string;
   [key: string]: unknown;
 };
 
@@ -112,11 +113,11 @@ export default function Home() {
           <div className="stat"><span>FOLLOWERS</span><strong>{number(selected.followers as number | undefined)}</strong></div>
           <div className="stat"><span>WORLD RANK</span><strong>{number(selected.world_rank as number | undefined)}</strong></div>
         </div>
-        {Array.isArray(selected.genres) && selected.genres.length > 0 && <div className="genres"><span>GENRES</span><div>{selected.genres.map((genre) => <i key={genre}>{genre}</i>)}</div></div>}
+        {<div className="genres"><span>GENRES{selected.genre_source ? ` · ${selected.genre_source}` : ""}</span><div>{Array.isArray(selected.genres) && selected.genres.length > 0 ? selected.genres.map((genre) => <i key={genre}>{genre}</i>) : <i>Not available</i>}</div></div>}
         <p className="data-note">Streaming figures are daily snapshots and may not update in real time.</p>
       </section>}
 
-      <footer>Artist data provided by StreamClout. Not affiliated with or endorsed by Spotify.</footer>
+      <footer>Streaming statistics by StreamClout. Additional genre data by MusicBrainz. Not affiliated with or endorsed by Spotify.</footer>
     </main>
   );
 }
