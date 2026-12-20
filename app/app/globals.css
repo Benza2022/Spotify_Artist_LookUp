@@ -1,0 +1,22 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{color-scheme:dark;--bg:#090b0a;--panel:#121613;--muted:#89948c;--green:#1ed760;--line:#273129}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:#f5f7f5;font-family:Manrope,Arial,sans-serif}
+body{background:radial-gradient(ellipse at 50% 5%,#142019 0%,#090b0a 54%)}
+button,input{font:inherit}.shell{max-width:1040px;margin:0 auto;padding:0 34px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{height:82px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #1d261f;font-family:"DM Mono",monospace;font-size:12px;letter-spacing:1.6px}
+.brand-mark{width:30px;height:30px;border-radius:50%;background:var(--green);color:#071009;display:grid;place-items:center;font-size:20px;font-weight:bold}
+.top-note{margin-left:auto;color:#65736a;font-size:10px}
+.hero{text-align:center;padding:104px 0 55px}.eyebrow{font:11px "DM Mono",monospace;letter-spacing:2px;color:var(--green);margin:0 0 20px}
+h1{font-size:clamp(48px,8vw,82px);line-height:1.02;letter-spacing:-5px;margin:0;font-weight:800}h1 span{color:var(--green)}
+.intro{color:#a1aaa4;font-size:15px;line-height:1.7;margin:24px auto 34px;max-width:490px}
+.search{display:flex;align-items:center;max-width:620px;margin:0 auto;background:#151b17;border:1px solid #344238;border-radius:9px;padding:7px 7px 7px 17px;gap:12px;box-shadow:0 12px 45px #0005}
+.search-icon{font-size:25px;color:#829087}.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;font-size:14px}.search input::placeholder{color:#78847b}
+.search button{border:0;border-radius:6px;background:var(--green);color:#071009;font:500 11px "DM Mono",monospace;letter-spacing:1px;padding:15px 20px;cursor:pointer}.search button:disabled{opacity:.55;cursor:wait}
+.error{color:#ff9a9a;font-size:13px;margin:18px 0}.results,.profile{max-width:700px;width:100%;margin:0 auto 60px}.results h2{font:11px "DM Mono",monospace;letter-spacing:1.8px;color:#849087;margin:0 0 14px}
+.artist-list{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#101511}.artist-row{width:100%;display:flex;align-items:center;gap:15px;padding:13px 17px;border:0;border-bottom:1px solid #202a22;background:transparent;color:white;text-align:left;cursor:pointer}.artist-row:last-child{border-bottom:0}.artist-row:hover{background:#1a241d}.artist-row img,.avatar-placeholder{width:46px;height:46px;border-radius:50%;object-fit:cover}.artist-row span:nth-child(2){font-weight:700}.arrow{margin-left:auto;color:var(--green)}
+.avatar-placeholder{display:grid;place-items:center;background:#24352a;color:var(--green);font-size:24px}
+.back{background:none;border:0;color:#a8b3aa;padding:0;margin:0 0 24px;cursor:pointer}.profile-head{display:flex;align-items:center;gap:25px;margin-bottom:32px}.profile-image{width:124px;height:124px;border-radius:50%;object-fit:cover}.profile-head .eyebrow{margin-bottom:9px}.profile-head h2{font-size:42px;letter-spacing:-2px;margin:0 0 12px}.spotify-link{color:var(--green);font:11px "DM Mono",monospace;letter-spacing:1px;text-decoration:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:21px 18px}.stat span,.genres>span{display:block;font:10px "DM Mono",monospace;letter-spacing:1.2px;color:#849087;margin-bottom:12px}.stat strong{font-size:clamp(18px,3vw,27px);letter-spacing:-1px;overflow-wrap:anywhere}
+.genres{margin-top:22px}.genres>div{display:flex;gap:8px;flex-wrap:wrap}.genres i{font-style:normal;border:1px solid #344238;border-radius:30px;padding:7px 12px;color:#c5cec7;font-size:12px}.data-note{font-size:11px;color:#718076;margin-top:24px}
+footer{margin-top:auto;text-align:center;padding:35px 0 24px;color:#647168;font-size:10px;letter-spacing:.2px}
+@media(max-width:600px){.shell{padding:0 18px}.hero{padding:76px 0 42px}h1{letter-spacing:-3px}.top-note{font-size:8px}.search{gap:8px;padding-left:12px}.search button{padding:14px 12px}.profile-head{gap:16px}.profile-image{width:88px;height:88px}.profile-head h2{font-size:30px}.stats{grid-template-columns:1fr}.stat{padding:16px}.stat strong{font-size:24px}}
