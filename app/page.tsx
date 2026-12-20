@@ -175,13 +175,14 @@ export default function ConcertLe(){
       const exact=list.filter(r=>normalize(r.name)===normalize(q));
       if(exact.length===1){await detail(exact[0],day,seq);return}
       setResults(exact.length?exact:list);
-      if(!list.some(r=>normalize(r.name).includes(normalize(q))||normalize(q).includes(normalize(r.name)))){fail("Artist not found on Spotify.");openManual("Artist not found on Spotify.",q)}
+      if(!list.some(r=>normalize(r.name).includes(normalize(q)))){fail("Artist not found on Spotify.");openManual("Artist not found on Spotify.",q)}
       else if(!exact.length){setNotice("Select an artist below, or add one manually if yours is missing.")}
     }catch(e){if(request.current===seq){fail(e instanceof Error?e.message:"Search temporarily unavailable.");openManual("Search couldn't verify this artist. Add them manually if needed.",q)}}finally{if(request.current===seq)setBusy(false)}
   }
   function addResult(r:Result){setBusy(true);setError("");setNotice("");setManual(false);void detail(r,active,++request.current)}
   function addManual(e:FormEvent){
     e.preventDefault();const p=current.current;if(!p)return;
+    if(aliases.has(manualName.trim().toLowerCase())){book({id:"king-chainz",name:"King Chainz",listeners:0,genres:[],special:true,day:active,duration:30});return}
     const n=Number(manualCost.replace(/,/g,""));
     if(!manualName.trim()||!manualCost.trim()||!Number.isSafeInteger(n)||n<0||n>MAX){fail("Enter an artist name and a whole-number listener cost of 0 to 1 billion.");return}
     if(p.genre&&manualGenre!==p.genre){fail("Confirm the artist's genre matches your "+p.genre+" lock.");return}
