@@ -1,24 +1,9 @@
-# Dreamfest
-A festival lineup and schedule builder using Spotify monthly listener counts from StreamClout.
+# ConcertLe
 
-## Configuration
-Set the server-only `STREAMCLOUT_API_KEY` in Vercel's Production environment variables and redeploy. Do not commit the API key.
+ConcertLe is a mobile-friendly festival lineup builder. Choose one to three days, give the concert a name, set a monthly listener budget (up to 1 billion), and optionally lock a genre. Book artists using StreamClout Spotify listener data, then adjust set lengths or move acts without changing their listener cost.
 
-## Festival rules
-- The initial budget is 100 million monthly listeners per festival day (1, 2, or 3 days).
-- Each artist's booking cost is their monthly listener count when selected.
-- The planner prevents duplicate bookings and bookings above the remaining budget.
-- Sets start at 45 minutes, can be moved to any festival day, and cannot overlap on the single-stage schedule.
-- Plans are saved in the user's browser, not on a server.
-- Genres use StreamClout where present and MusicBrainz when a unique exact Spotify artist URL match exists.
+The application uses Next.js App Router, React and server-side API routes. Set `STREAMCLOUT_API_KEY` as a Vercel environment variable (never expose it to browser code). Run `npm install` then `npm run dev` locally.
 
-The daily budget can be adjusted via DAILY_BUDGET in app/page.tsx.
+Default budgets: 100 million listeners per day; set lengths default to 90 minutes for acts consuming at least 15% of the budget, 45 minutes for at least 3%, and 30 minutes otherwise. Sets can be adjusted in five-minute increments from 15 to 240 minutes. Schedules begin at noon and recalculate after edits. The special King Chainz aliases book a free gold block, including in a genre challenge. Manually added artists' genres are self-reported.
 
-
-## Mobile and sharing
-- Choose Lineup, Schedule or Poster. The poster is a visual share preview.
-- Book missing artists manually with a chosen nonnegative whole listener cost; the usual budget rules apply.
-- Set starts and durations (5–180 minutes in 5-minute increments) are editable, and up/down controls swap adjacent acts while maintaining their durations and spacing.
-- The active festival is automatically saved in local browser storage. The Save on device action confirms a local save.
-- Share links contain a compressed, validated snapshot in the URL fragment. Recipients see a read-only poster and do not need an account or API key. A new link must be generated after changes.
-- On supported phones, Share festival opens the native share sheet; otherwise Copy link is available. No festival data is stored on an external database.
+Drafts are saved locally. Finished concerts share a compressed snapshot in the URL hash, with the same rules available as a new challenge. A pregame tracklist uses available music API track metadata; manual and unavailable songs can be entered by the user. Actual Spotify playlist creation requires a separately authorized Spotify application. No Spotify account credentials are collected.
