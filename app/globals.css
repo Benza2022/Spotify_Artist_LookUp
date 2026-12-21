@@ -317,3 +317,100 @@ footer{color:#a0b69d;border-color:#334b37}
  .song-info>strong{font-size:.9rem}
  .song-artist{font-size:.79rem}
 }
+
+/* Forest green, warm cream and complementary brass / clay accents. */
+:root{
+ --ink:#f5f0df;--muted:#bdcebc;--dark:#0c261d;--cream:#102f23;
+ --paper:#193b2c;--lime:#aec9a2;--line:#446851;--red:#ffb3a8;
+ --accent:#aec9a2;--violet:#aec9a2;--violet-dark:#e1ecda;
+ --violet-soft:#294d39;--shadow:0 4px 0 #092319;
+}
+body{background-color:#102f23;background-image:radial-gradient(#c8d7a70c 1px,transparent 1px);color:var(--ink)}
+.topbar{border-color:#42644d}
+.wordmark b{color:#f8f1df}.wordmark b span{color:#aed2a0}.wordmark small{color:#c7d9bc}
+.mark{background:#b6cda4;color:#122e20;border-color:#d6dfbb;box-shadow:3px 3px 0 #375a43}
+.icon-home,button.secondary{background:#244735;color:#f3edda;border-color:#5c795e;box-shadow:0 2px 0 #092319}
+.icon-home:hover,button.secondary:not(:disabled):hover{background:#365b40;color:#fff8e7}
+.eyebrow,.back,.text-button,.booking-top b,.did-you-mean{color:#bed2ae}
+button.primary{background:#b4cda5;color:#143322;border-color:#cedfbd;box-shadow:0 3px 0 #52754d}
+button.primary:not(:disabled):hover{background:#c9dabd;color:#0e2e1f}
+button.primary:not(:disabled):active{box-shadow:0 1px 0 #52754d}
+.card{background:#193b2c;border-color:#476954;box-shadow:0 4px 0 #092319}
+input,select,textarea,.search-field{background:#102c20;color:#f4f0e3;border-color:#5b7b60}
+input:disabled,select:disabled{background:#2b4c38;color:#e2eddb}
+input::placeholder,textarea::placeholder{color:#bed0b8}
+.genre-lock,.manual{background:#244734;border-color:#587859}
+.tags span{background:#264b36;border-color:#638162;color:#e3eddb}
+.tags .preset-tag{background:#4e4026;border-color:#947748;color:#f3dcaf}
+.budget{background:#163b2b;border-color:#678b62;box-shadow:0 4px 0 #092319}
+.budget strong{color:#e4c38c}.budget .eyebrow{color:#d8d8b8}
+.meter{background:#345c42}.meter i{background:repeating-linear-gradient(90deg,#d4b474 0 9px,#b79557 9px 11px)}
+.day-tabs button{background:#234734;color:#e2efd9;border-color:#577a58}
+.day-tabs button.selected{background:#b4cda5;border-color:#c7dcba;color:#153522}
+.day-tabs button:not(.selected) span{background:#3c6347}
+.search-results>button,.playlist-songs{background:#1a3c2d;border-color:#507252}
+.search-results>button:hover,.playlist-song>a:hover{background:#31563d}
+.notice{background:#244a36;border-color:#6d9865;color:#e1eed7}
+.view-switch{background:#173a29;border-color:#4e7153}.view-switch .selected{background:#b4cda5;color:#143322}
+.edit-dialog{background:#193b2c}.timeline-card,.poster-day{background:#fffdf7;border-color:#d4dbca;box-shadow:0 4px 0 #092319}
+.timeline-title,.timeline-help{background:#fffdf7}
+.stage-selected-track{background-color:#f6faf4}
+.landing-footer{color:#d4ddc3}.landing-footer i{background:#244b34;color:#d7deb8;border-color:#66845d}
+.final-workspace .workspace-title{border-color:#b5cda5}
+.mode-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;width:100%;max-width:850px;margin:0 auto}
+.mode-choice{display:flex;align-items:flex-start;gap:16px;text-align:left;min-height:190px;padding:26px 22px;border:1px solid #648365;border-radius:12px;box-shadow:0 5px 0 #092319;transition:transform .15s,background .15s}
+.mode-choice>svg:first-child{flex-shrink:0;margin-top:4px}
+.mode-choice>svg:last-child{margin-left:auto;flex-shrink:0;margin-top:7px}
+.mode-choice span{display:flex;flex-direction:column;gap:10px}
+.mode-choice strong{font-family:"Nunito Variable",ui-rounded,Arial,sans-serif;font-size:clamp(1.4rem,2.6vw,2rem);font-weight:900;line-height:1.1}
+.mode-choice small{color:inherit;opacity:.9;font-size:.93rem;font-weight:600;line-height:1.45}
+.mode-choice.festival-mode{background:#b5cda5;color:#153422;border-color:#d0dfbd}
+.mode-choice.own-mode{background:#f0e3c6;color:#263c2a;border-color:#f9edcf}
+.mode-choice:hover{transform:translateY(-3px);filter:brightness(1.06)}
+.mode-choice:active{transform:translateY(3px);box-shadow:0 2px 0 #092319}
+.resume-wrap{display:flex;justify-content:center;margin:15px auto 0}
+.resume-wrap:empty{display:none}
+.festival-picker{max-width:1100px;margin:0 auto}
+.picker-heading{margin:0 0 22px}
+.picker-heading h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.1;margin-bottom:7px}
+.picker-heading p{color:var(--muted);font-size:.95rem}
+.festival-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.festival-option{border:1px solid #4c6d52;border-top:4px solid #d4b474;border-radius:10px;background:#1c402e;box-shadow:0 3px 0 #092319;min-width:0;overflow:hidden}
+.festival-select{display:block;text-align:left;padding:15px 17px 12px;width:100%;color:#f7efdd;min-height:180px}
+.festival-select:hover{background:#2b513a}
+.festival-option-title{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#b7d0ac}
+.festival-edition{font:800 .81rem ui-monospace,SFMono-Regular,Consolas,monospace}
+.festival-select h2{font-size:1.45rem;line-height:1.15;margin:9px 0 4px;overflow-wrap:anywhere}
+.festival-select p{color:#c7d9bf;font-size:.83rem;margin:0 0 14px}
+.festival-metrics{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.87rem;font-weight:850;color:#f0e1be;align-items:center}
+.festival-metrics span{display:inline-flex;align-items:center;gap:5px}
+.festival-genre{display:inline-flex;align-items:center;gap:5px;margin-top:10px;font-size:.72rem;font-weight:750;color:#d5e7cf;background:#2a523a;padding:4px 7px;border-radius:5px}
+.festival-genre.locked{color:#f1dbb4;background:#51452f;border:1px solid #927750}
+.estimate-details{font-size:.75rem;line-height:1.45;color:#c4d5bc;border-top:1px solid #42684d;padding:9px 17px}
+.estimate-details summary{cursor:pointer;font-weight:750;min-height:22px}
+.estimate-details p{margin:7px 0}
+.estimate-details a,.estimate-note a{color:#f0d29a;text-decoration:underline;text-underline-offset:2px}
+.estimate-details a{display:inline-flex;gap:4px;align-items:center}
+.estimate-note{margin:20px 0;font-size:.8rem;line-height:1.55;color:#c4d5bc}
+.day-tabs.many-days{display:flex;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#7da17a #214834;max-width:100%;padding-bottom:5px;gap:7px}
+.day-tabs.many-days button{flex:1 0 auto;min-width:106px;white-space:nowrap;padding:9px 12px}
+.poster-days-many{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.festival-grid,.poster-days-many{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){
+ .mode-choices{grid-template-columns:1fr;gap:13px}
+ .mode-choice{min-height:115px;padding:20px 17px;gap:12px;align-items:center}
+ .mode-choice strong{font-size:1.48rem}
+ .mode-choice span{gap:6px}
+ .mode-choice small{font-size:.85rem}
+ .mode-choice>svg:first-child{width:24px}
+ .mode-choice>svg:last-child{width:19px}
+ .festival-grid,.poster-days-many{grid-template-columns:1fr}
+ .festival-select{min-height:0;padding:13px 15px 11px}
+ .festival-select h2{font-size:1.32rem}
+ .festival-select p{margin-bottom:10px}
+ .festival-genre{margin-top:8px}
+ .estimate-details{padding:8px 15px}
+ .budget strong{font-size:clamp(1.25rem,6.6vw,2.2rem)}
+ .budget-right{font-size:.74rem;white-space:nowrap}
+ .day-tabs.many-days button{min-width:100px;padding:8px 10px}
+}
