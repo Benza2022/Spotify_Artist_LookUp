@@ -1365,3 +1365,43 @@ footer,.final-workspace .workspace-title{border-color:var(--line)}
   .topbar{background:transparent}
   .festival-poster-preview{box-shadow:0 3px 10px #272a2b19}
 }
+
+/* My Festivals is a quiet library, not a third creative mode. */
+.my-festivals-link{gap:9px}
+.library-count{background:var(--surface-muted);border:1px solid var(--line);border-radius:99px;padding:1px 8px;font-size:.76rem}
+.festival-library{max-width:780px;margin:0 auto}
+.festival-library h1{margin:9px 0 22px}
+.library-list{display:grid;gap:10px;margin-top:12px}
+.library-row{display:flex;align-items:center;padding:0;overflow:hidden}
+.library-open{display:flex;align-items:center;gap:14px;justify-content:space-between;flex:1;min-width:0;text-align:left;padding:18px 20px;border-radius:0}
+.library-open:hover{background:var(--surface-muted)}
+.library-info{min-width:0}
+.library-info h2{font-size:1.25rem;overflow-wrap:anywhere;line-height:1.2}
+.library-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 13px;margin-top:8px;color:var(--muted);font-size:.82rem;font-weight:700}
+.library-status{background:var(--surface-muted);border:1px solid var(--line);border-radius:5px;padding:3px 8px}
+.library-delete{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0 9px;color:var(--muted);border:1px solid var(--line)}
+.library-delete:hover{background:#fff0ee;color:#a21c25;border-color:#f1b0aa}
+.library-empty{min-height:155px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;color:var(--muted)}
+.library-local{margin-top:13px;font-size:.81rem;color:var(--muted)}
+/* A fixed header height keeps each track's time grid aligned even for long names. */
+.stage-heading{height:44px}
+.stage-label.axis-label{height:44px;min-height:44px}
+.stage-heading .stage-label{height:43px;min-height:43px;gap:5px;overflow:hidden}
+.stage-heading .stage-label span:first-child{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:anywhere;text-overflow:ellipsis}
+.stage-heading .stage-count{flex:none}
+.stage-rename{display:grid;place-items:center;padding:0 9px;flex:none;border:0;border-radius:0;color:var(--muted);background:transparent}
+.stage-rename:hover{background:var(--surface-hover);color:var(--ink)}
+.stage-heading-selected .stage-rename{color:var(--surface)}
+.stage-heading-selected .stage-rename:hover{background:var(--control-hover);color:var(--surface)}
+.stage-rename:focus-visible{outline-offset:-3px}
+.stage-name-actions{justify-content:flex-end}
+.poster-stage{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+@media(max-width:680px){
+  .library-open{padding:15px 12px;gap:10px}
+  .library-delete{margin-right:7px}
+  .library-info h2{font-size:1.12rem}
+  .library-meta{gap:5px 9px;font-size:.76rem}
+  .stage-rename{padding:0 10px}
+}
+
+@container (max-width:245px){.stage-heading .stage-count,.stage-heading .stage-label.stage-selected>svg{display:none}}
