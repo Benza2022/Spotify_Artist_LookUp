@@ -414,3 +414,52 @@ input::placeholder,textarea::placeholder{color:#bed0b8}
  .budget-right{font-size:.74rem;white-space:nowrap}
  .day-tabs.many-days button{min-width:100px;padding:8px 10px}
 }
+
+/* Distinct festival tickets, unified by the forest-green shell. */
+.mark{background:#fff;color:#173a2b;border-color:#fff;box-shadow:3px 3px 0 #45614a}
+.mode-choice.festival-mode{background:#a0c7a4;color:#133825;border-color:#d4e3c7}
+.mode-choice.own-mode{background:#f3d59d;color:#382c1c;border-color:#f9e6bb}
+.festival-option{
+ --ticket:#e9c195;--ticket-ink:#322619;--ticket-detail:#563c2c;--ticket-edge:#a36541;
+ --ticket-chip:#fff0cb;--ticket-lock:#62452b;--ticket-lock-ink:#fff8de;
+ --ticket-rule:#34291930;--ticket-hover:#ffffff16;
+ background:var(--ticket);color:var(--ticket-ink);
+ border:1px solid var(--ticket-edge);border-top:5px solid var(--ticket-edge);
+ box-shadow:0 4px 0 #08241a;border-radius:11px;
+ transition:box-shadow .15s,transform .15s;position:relative;isolation:isolate;
+}
+.festival-option[data-festival="coachella"]{--ticket:#efc39b;--ticket-ink:#38271e;--ticket-detail:#654331;--ticket-edge:#d77f58;--ticket-chip:#fbe4c4;--ticket-rule:#55331d35}
+.festival-option[data-festival="glastonbury"]{--ticket:#55744b;--ticket-ink:#fffbea;--ticket-detail:#eef2d9;--ticket-edge:#c7dca0;--ticket-chip:#36553a;--ticket-rule:#f4f8df40;--ticket-hover:#ffffff12}
+.festival-option[data-festival="stagecoach"]{--ticket:#b16b44;--ticket-ink:#fff8e7;--ticket-detail:#fff0d8;--ticket-edge:#eac08a;--ticket-chip:#75452e;--ticket-rule:#fff2d34a;--ticket-lock:#63412d}
+.festival-option[data-festival="ultra"]{--ticket:#264f83;--ticket-ink:#f7faff;--ticket-detail:#d9edff;--ticket-edge:#88c7ef;--ticket-chip:#183b64;--ticket-rule:#e1efff40;--ticket-lock:#153354;--ticket-lock-ink:#e7f7ff}
+.festival-option[data-festival="lollapalooza"]{--ticket:#d9a6c7;--ticket-ink:#42283d;--ticket-detail:#57394e;--ticket-edge:#a1568d;--ticket-chip:#f2d6ea;--ticket-rule:#43213d38}
+.festival-option[data-festival="bonnaroo"]{--ticket:#e8d06e;--ticket-ink:#383316;--ticket-detail:#554b25;--ticket-edge:#a98d35;--ticket-chip:#f6e8aa;--ticket-rule:#51440e35}
+.festival-option[data-festival="burning-man"]{--ticket:#8d493d;--ticket-ink:#fff6e6;--ticket-detail:#ffe0c6;--ticket-edge:#e09a76;--ticket-chip:#6b352b;--ticket-rule:#fae9d640}
+.festival-option[data-festival="woodstock-latest"]{--ticket:#557c87;--ticket-ink:#fffbed;--ticket-detail:#ecf4ef;--ticket-edge:#add2c9;--ticket-chip:#345965;--ticket-rule:#e4f4f142}
+.festival-option[data-festival="donauinselfest"]{--ticket:#abd6d1;--ticket-ink:#173e3b;--ticket-detail:#345955;--ticket-edge:#5baaa4;--ticket-chip:#d8eae5;--ticket-rule:#234d4a40}
+.festival-option[data-festival="tomorrowland"]{--ticket:#634c8e;--ticket-ink:#fff8ff;--ticket-detail:#f1e2ff;--ticket-edge:#d2aee8;--ticket-chip:#49316e;--ticket-rule:#f7e8ff40;--ticket-lock:#3c2860;--ticket-lock-ink:#fff2ff}
+.festival-option[data-festival="rock-in-rio"]{--ticket:#26775d;--ticket-ink:#fffce2;--ticket-detail:#e9f4d4;--ticket-edge:#e1d67e;--ticket-chip:#18543f;--ticket-rule:#eaf6dc42}
+.festival-option[data-festival="sxsw"]{--ticket:#c8c2d3;--ticket-ink:#2f2a42;--ticket-detail:#4b465d;--ticket-edge:#828098;--ticket-chip:#e7e3ed;--ticket-rule:#2f2a4238}
+.festival-option:hover{transform:translateY(-2px);box-shadow:0 6px 0 #08241a}
+.festival-select{min-height:165px;color:var(--ticket-ink);padding:16px 17px 13px}
+.festival-select:hover{background:var(--ticket-hover)}
+.festival-option-title{align-items:center;gap:10px;margin-bottom:4px;color:var(--ticket-ink)}
+.festival-select h2{font-size:1.52rem;line-height:1.12;margin:0;letter-spacing:-.03em;overflow-wrap:anywhere}
+.festival-arrow{border:1px solid var(--ticket-rule);background:var(--ticket-chip);color:var(--ticket-ink);display:grid;place-items:center;width:35px;height:35px;border-radius:50%;flex-shrink:0}
+.festival-select p{color:var(--ticket-detail);font-size:.86rem;margin:4px 0 14px;font-weight:650}
+.festival-metrics{color:var(--ticket-ink);border-top:1px solid var(--ticket-rule);padding-top:11px;gap:7px 13px;font-size:.9rem}
+.festival-genre{background:var(--ticket-chip);color:var(--ticket-ink);border:1px solid var(--ticket-rule);font-weight:800}
+.festival-genre.locked{background:var(--ticket-lock);color:var(--ticket-lock-ink);border-color:transparent}
+.estimate-details{border-top:1px dashed var(--ticket-rule);background:#00000008;color:var(--ticket-detail);padding:10px 17px;font-size:.79rem}
+.estimate-details summary{color:var(--ticket-ink);min-height:18px}
+.estimate-details a{color:var(--ticket-ink);font-weight:800}
+.festival-option:focus-within{outline:2px solid #f4e8b7;outline-offset:3px}
+.festival-select:focus-visible{outline:2px solid var(--ticket-ink);outline-offset:-4px}
+@media(max-width:680px){
+ .festival-select{min-height:0;padding:12px 14px 10px}
+ .festival-select h2{font-size:1.38rem}
+ .festival-arrow{width:31px;height:31px}
+ .festival-select p{margin:2px 0 10px}
+ .festival-metrics{padding-top:8px;font-size:.86rem}
+ .estimate-details{padding:8px 14px}
+}
