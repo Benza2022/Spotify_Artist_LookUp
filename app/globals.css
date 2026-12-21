@@ -595,3 +595,38 @@ footer{color:#64677b;border-color:#d2cabe}
  .resume-wrap{margin-top:13px}
  .timeline-title .add-stage{font-size:.74rem}
 }
+
+/* Completed and shared festivals: the downloadable artwork is the hero. */
+.poster-finish-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 15px}
+.poster-finish-header .finish{min-height:40px;padding:9px 13px}
+.festival-poster-hero{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr);gap:clamp(18px,3vw,38px);align-items:start;margin:0 auto 32px;max-width:1080px}
+.festival-poster-preview{background:#fff4dc;min-width:0;border:1px solid #d7c6b1;border-radius:5px;box-shadow:0 9px 0 #28304c21,0 15px 32px #2b29421c;overflow:hidden}
+.festival-poster-image{width:100%;height:auto;display:block}
+.festival-poster-placeholder{min-height:315px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;color:#56617e;font-weight:800}
+.festival-poster-sidebar{display:flex;flex-direction:column;min-width:0;gap:18px}
+.poster-export h1{font-size:clamp(1.75rem,3vw,2.65rem);line-height:1.1;overflow-wrap:anywhere;margin:7px 0 18px}
+.poster-export-buttons{display:flex;flex-wrap:wrap;gap:9px}
+.poster-export-buttons button{flex:1;white-space:nowrap}
+.poster-rule-summary .tags{margin-bottom:12px}
+.poster-rule-summary .budget{margin:0}
+.poster-link-actions,.festival-poster-sidebar .challenge-actions{margin:0}
+.poster-link-actions>button,.festival-poster-sidebar .challenge-actions>button{flex:1}
+.poster-link-actions .share-details{width:100%}
+.festival-poster-sidebar .challenge-actions{border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:680px){
+ .poster-finish-header{padding-bottom:12px}
+ .poster-finish-header .eyebrow{font-size:.66rem}
+ .poster-finish-header .finish{font-size:.8rem;min-height:38px}
+ .festival-poster-hero{grid-template-columns:1fr;gap:19px;margin-bottom:24px}
+ .festival-poster-preview{max-width:560px;width:100%;margin:0 auto;box-shadow:0 5px 0 #28304c21}
+ .festival-poster-sidebar{gap:12px}
+ .poster-export .eyebrow{display:none}
+ .poster-export h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+ .festival-poster-sidebar{display:contents}
+ .poster-export{grid-row:1}
+ .poster-export-buttons button{font-size:.83rem;padding:10px 8px;min-height:44px;gap:6px}
+ .poster-export-buttons button svg{width:17px}
+ .poster-link-actions{gap:7px}
+ .poster-link-actions>button{font-size:.8rem}
+ .festival-poster-sidebar .challenge-actions>button{min-height:45px}
+}
