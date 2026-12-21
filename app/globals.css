@@ -1162,3 +1162,206 @@ button.primary:not(:disabled):hover,.card button.primary:not(:disabled):hover,.s
   background-position:right 14px center;background-size:18px 18px;background-repeat:no-repeat;
 }
 .setup .festival-duration-select:disabled{background-image:none}
+
+/* Warm stone shell. Three visual roles: stone canvas, white surfaces and
+   graphite controls. Only creative choices, actual acts and artwork use
+   saturated colors (with semantic red/green reserved for feedback). */
+:root{
+  --shell:#e5e0d6;
+  --surface:#ffffff;
+  --surface-muted:#f2efe9;
+  --surface-hover:#e9e5dd;
+  --ink:#272a2b;
+  --muted:#5c5d5a;
+  --control:#303435;
+  --control-hover:#45494a;
+  --line:#cfcac0;
+  --field-line:#bdbbb5;
+  --dark:var(--control);
+  --cream:var(--shell);
+  --paper:var(--surface);
+  --accent:var(--control);
+  --lime:var(--control);
+  --violet:var(--control);
+  --violet-dark:var(--ink);
+  --violet-soft:var(--surface-muted);
+  --shadow:0 3px 12px #272a2b0a;
+  color-scheme:light;
+}
+body{background:var(--shell);color:var(--ink);background-attachment:scroll}
+.topbar{background:transparent;border-bottom-color:var(--line)}
+.wordmark{background:var(--surface);box-shadow:0 1px 0 #272a2b12}
+.wordmark b,.wordmark b span,.mark{color:var(--ink)}
+.wordmark small{color:var(--muted)}
+.icon-home,.back{background:var(--surface);border-color:var(--line);color:var(--ink);box-shadow:none}
+.icon-home:hover,.back:hover{background:var(--surface-hover);color:var(--ink)}
+.eyebrow,.workspace-title .eyebrow,.poster-finish-header .eyebrow,
+.card .eyebrow,.card .text-button,.card .did-you-mean{color:var(--muted)}
+.card,.timeline-card,.edit-dialog,.poster-day,.playlist-songs{
+  background:var(--surface);color:var(--ink);border-color:var(--line);box-shadow:var(--shadow)
+}
+button.primary,.card button.primary,.setup button.primary,.edit-dialog button.primary,
+.playlist button.primary,.booking button.primary{
+  background:var(--control);border-color:var(--control);color:var(--surface);box-shadow:none
+}
+button.primary:not(:disabled):hover,.card button.primary:not(:disabled):hover,
+.setup button.primary:not(:disabled):hover,.edit-dialog button.primary:not(:disabled):hover,
+.playlist button.primary:not(:disabled):hover,.booking button.primary:not(:disabled):hover{
+  background:var(--control-hover);border-color:var(--control-hover);color:var(--surface)
+}
+button.secondary,.card button.secondary,.setup button.secondary{
+  background:var(--surface);border-color:var(--line);color:var(--ink);box-shadow:none
+}
+button.secondary:not(:disabled):hover,.card button.secondary:not(:disabled):hover,
+.setup button.secondary:not(:disabled):hover{
+  background:var(--surface-hover);color:var(--ink)
+}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.timeline-scroll:focus-visible{
+  outline:3px solid var(--control);outline-offset:2px
+}
+button.primary:focus-visible{outline-offset:3px}
+input,select,textarea,.search-field{
+  background:var(--surface);color:var(--ink);border-color:var(--field-line)
+}
+input::placeholder,textarea::placeholder{color:#74736e}
+input:disabled,select:disabled{background:var(--surface-muted);color:var(--muted)}
+.setup .festival-duration-select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23303435' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+.setup .festival-duration-select:disabled{background-image:none}
+.check-label>input{accent-color:var(--control)}
+.check-label svg{color:var(--muted)}
+.genre-lock,.era-lock,.manual{background:var(--surface-muted);border-color:var(--line)}
+.tags span,.tags .preset-tag,.card .tags span,.geography-lock .geo-chip{
+  background:var(--surface-muted);color:var(--ink);border-color:var(--line)
+}
+.geography-lock .geo-chip button:hover{background:var(--surface-hover)}
+.setup>p,.picker-heading p,.estimate-note,.estimate-note a,.booking-top span,
+.booking-controls label,.booking .predicting{color:var(--muted)}
+.workspace-title,.schedule-heading,.bottom-action,.poster-finish-header,.history-summary,
+.poster-export h1,.gallery-card h2{color:var(--ink)}
+.legend,.hint,.schedule-heading p,.poster-stats,.poster-stats b,.bottom-action>span,
+.landing-footer,footer{color:var(--muted)}
+footer,.final-workspace .workspace-title{border-color:var(--line)}
+.landing-footer i{background:var(--surface-muted);border-color:var(--line);color:var(--muted)}
+.poster-gallery-link{color:var(--ink)}
+.poster-gallery-link:hover{color:var(--muted)}
+
+/* Keep the two main decisions and festival tickets distinctly saturated. */
+.mode-choice.festival-mode{background:#244bd9;color:#fff;border-color:#244bd9}
+.mode-choice.own-mode{background:#d32f27;color:#fff;border-color:#d32f27}
+.mode-choice small{color:#fff}
+.festival-option:focus-within{outline-color:var(--control)}
+.festival-option[data-festival] .festival-genre.locked{
+  background:var(--surface);color:var(--ink);border:1px solid #272a2b20
+}
+.history-card-action,.history-build{background:var(--surface);color:var(--ink);border-color:var(--surface)}
+.history-card-action:hover,.history-build:hover{background:var(--surface-muted);color:var(--ink)}
+
+/* Neutral game HUD. The budget is important, but not a creative choice. */
+.budget{background:var(--control);color:var(--surface);border-color:var(--control);box-shadow:none}
+.budget strong{color:var(--surface)}
+.budget .eyebrow,.budget-right span,.budget-foot{color:#e0ded8}
+.meter{background:#656968}
+.meter i{background:#e5e0d6}
+.budget-over{background:#8c332c;border-color:#8c332c}
+.budget-over .meter{background:#61251f}
+.budget-over .meter i{background:#ffd0ba}
+.budget-over strong,.budget-over .budget-right span{color:#fff}
+.booking-top b,.selected-booking-time{color:var(--ink)!important}
+.selected-booking-time button{border-color:var(--line);color:var(--ink)}
+.selected-booking-time button:hover{background:var(--surface-hover)}
+.search-field:focus-within{border-color:var(--control);box-shadow:0 0 0 2px #3034351a}
+.search-field>svg,.search-results button>span,.search-results .avatar,.text-button{color:var(--muted)}
+.search-results>button{background:var(--surface-muted);color:var(--ink);border-color:var(--line)}
+.search-results>button:hover{background:var(--surface-hover);color:var(--ink);border-color:var(--line)}
+.search-results .avatar,.avatar{background:var(--surface-hover);color:var(--ink)}
+.search-form .random-button{background:var(--surface-muted);color:var(--ink);border-color:var(--line)}
+.search-form .random-button:hover:not(:disabled){background:var(--surface-hover)}
+
+.day-tabs button,.history-day-tabs button,.era-decade-buttons button,.history-controls select{
+  background:var(--surface-muted);color:var(--ink);border-color:var(--line)
+}
+.day-tabs button.selected,.history-day-tabs button.selected,.era-decade-buttons button.era-selected{
+  background:var(--control);color:var(--surface);border-color:var(--control)
+}
+.day-tabs button.selected span,.history-day-tabs button.selected span{background:#ffffff29}
+.day-tabs button:not(.selected) span,.history-day-tabs button:not(.selected) span{background:var(--surface-hover)}
+.day-tabs.many-days,.era-scroll{scrollbar-color:#8f8e87 transparent}
+.era-current,.era-years label{color:var(--ink)}
+.era-decade-buttons button:hover:not(:disabled):not(.era-selected){background:var(--surface-hover);color:var(--ink)}
+.era-decade-buttons button.era-selected:hover:not(:disabled){background:var(--control-hover);color:var(--surface)}
+.era-track{background:#d6d1c7}
+.era-fill{background:var(--control)}
+.era-range::-webkit-slider-thumb{background:var(--control);border-color:var(--surface);box-shadow:0 1px 3px #272a2b44}
+.era-range::-moz-range-thumb{background:var(--control);border-color:var(--surface)}
+.era-range:focus-visible::-webkit-slider-thumb{outline-color:var(--control)}
+
+/* Clean white schedule and neutral headers make the genre blocks stand out. */
+.timeline-title,.timeline-help,.stage-label,.time-axis,.hour-label,.stage-heading{
+  background:var(--surface-muted);color:var(--ink);border-color:var(--line)
+}
+.timeline-title p,.timeline-help,.stage-count,.stage-label.axis-label,.timeline-empty{color:var(--muted)}
+.timeline-title button.secondary{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.timeline-title button.secondary:not(:disabled):hover{background:var(--surface-hover)}
+.stage-label.stage-selected,.stage-heading-selected{background:var(--control);color:var(--surface)}
+.stage-label.stage-selected svg,.stage-heading-selected .stage-remove{color:var(--surface)}
+.stage-remove{color:var(--muted)}
+.stage-remove:hover{background:var(--surface-hover);color:var(--ink)}
+.stage-heading-selected .stage-remove:hover{background:var(--control-hover);color:var(--surface)}
+.timeline-scroll{background:var(--surface);scrollbar-color:#8f8e87 var(--surface-muted)}
+.axis-track{border-color:var(--line)}
+.stage-track{
+  background-color:var(--surface);
+  background-image:linear-gradient(to bottom,#d4d1cb 1px,transparent 1px),linear-gradient(to bottom,#eeece7 1px,transparent 1px);
+  border-color:var(--line)
+}
+.stage-selected-track{background-color:#fdfcf9}
+.timeline-act{color:var(--ink);border-color:#272a2b33}
+.timeline-act.special{color:#17160c;border-color:#9b7400}
+.slot-resize{background:#272a2b22}.slot-resize:hover{background:#272a2b44}
+.dragging-act{outline-color:var(--control);box-shadow:0 8px 18px #272a2b44}
+.edit-overlay{background:#272a2b9c}
+.edit-dialog{box-shadow:0 12px 35px #272a2b35}
+.edit-actions .remove-act{color:#a51d22}
+
+/* Finished and historical lineups: artwork and act colors remain untouched. */
+.festival-poster-preview{background:var(--surface);border-color:var(--line);box-shadow:0 8px 22px #272a2b19}
+.poster-day-head{background:var(--surface-muted);color:var(--ink);border-color:var(--line)}
+.poster-day-head::before{background:var(--control)}
+.poster-day-head h3,.poster-day-cost{color:var(--ink)}
+.poster-day-head p,.poster-day-cost small,.poster-time,.poster-stage,.poster-listeners,
+.poster-artist-meta,.poster-empty{color:var(--muted)}
+.poster-act{background:var(--surface);border-color:var(--line)}
+.poster-special{background:#fff7d7;border-color:#e4ca72}
+.poster-stage{background:var(--surface-muted);border-color:var(--line)}
+.view-switch{background:var(--surface-muted);border-color:var(--line)}
+.view-switch button{color:var(--ink)}
+.view-switch button.selected{background:var(--control);color:var(--surface)}
+.share-details,.share-details summary,.share-panel input{color:var(--muted)}
+.playlist .tracklist,.playlist-songs,.playlist-song+.playlist-song{border-color:var(--line)}
+.playlist-song>a,.song-unavailable{color:var(--ink)}
+.playlist-song>a:hover{background:var(--surface-muted)}
+.song-index,.song-artist,.song-artist:before,.song-unavailable .song-info small,
+.playlist-song>a>svg,.song-search-link{color:var(--muted)}
+.track-group{background:var(--surface);border-color:var(--line)}
+.track-group h4{background:var(--surface-muted);color:var(--ink)}
+.track-group h4 span,.track-missing{color:var(--muted)}
+.track-group a{border-color:var(--line)}
+.track-group a:hover{background:var(--surface-muted)}
+.lineup-manager summary:after,.lineup-manager summary span,.lineup-manager-row small,
+.history-context,.history-context summary,.history-sources a,.history-controls label,
+.history-stage-filter select,.history-summary span,.history-date,.history-stage li span,
+.history-import-note p,.history-import-note a{color:var(--muted)}
+.lineup-manager-search,.history-search{background:var(--surface-muted);border-color:var(--line);color:var(--muted)}
+.lineup-manager-row,.history-stage li{border-color:var(--line)}
+.history-search:focus-within{outline-color:var(--control)}
+/* Historical stage labels are navigational chrome, not genre colors. */
+.history-stage[data-color] header{background:var(--control);color:var(--surface)}
+.history-stage{background:var(--surface);color:var(--ink)}
+.notice{background:#e9f2e9;color:#255831;border-color:#b6d2ba}
+.error{background:#fff0ee;color:#a21c25;border-color:#f1b0aa}
+@media(max-width:680px){
+  .topbar{background:transparent}
+  .festival-poster-preview{box-shadow:0 3px 10px #272a2b19}
+}
