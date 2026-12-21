@@ -67,3 +67,23 @@ for(const geo of ['GB','europe','latin-america','JP','KR','africa','ZA']){
 const britishRock=randomPool({...opts,geo:'GB',genre:'Rock'}).slice(0,8);
 assert(britishRock.length===8&&britishRock.every(a=>geographyMatches(catalogOrigin(a),'GB')&&a.genres.includes('Rock')&&datedActivity(a,era)));
 console.log('Geography tests passed:',CATALOG.length,'artists with origin data; region, country, combined locks, manual rejection and special act checks.');
+const {normalizeGeography}=require('../app/geography.ts');
+assert.deepEqual(normalizeGeography('GB'),['GB']); // old links and drafts
+assert.deepEqual(normalizeGeography(['GB','IE','GB']),['GB','IE']);
+assert.equal(normalizeGeography([]),undefined);
+assert.equal(normalizeGeography(['GB','__proto__']),undefined);
+assert.equal(normalizeGeography(['GB',null]),undefined);
+assert.deepEqual(normalizeGeography(JSON.parse(JSON.stringify(['GB','IE']))),['GB','IE']);
+const ukIreland=['GB','IE'];
+assert(geographyMatches(catalogOrigin(catalogArtist('Queen')),ukIreland));
+assert(geographyMatches(catalogOrigin(catalogArtist('U2')),ukIreland));
+assert(!geographyMatches(catalogOrigin(catalogArtist('Taylor Swift')),ukIreland));
+assert(!geographyMatches(catalogOrigin(catalogArtist('Queen')),[]));
+assert(geographyMatches(catalogOrigin(catalogArtist('BTS')),['europe','KR']));
+assert(geographyMatches(catalogOrigin(catalogArtist('AC/DC')),['oceania','latin-america']));
+assert(!geographyMatches(catalogOrigin(catalogArtist('Taylor Swift')),['oceania','latin-america']));
+const combinedPool=randomPool({...opts,era:undefined,geo:ukIreland});
+assert(combinedPool.some(a=>a.name==='Queen')&&combinedPool.some(a=>a.name==='U2'));
+assert(combinedPool.every(a=>geographyMatches(catalogOrigin(a),ukIreland)));
+assert(randomPool({...opts,geo:ukIreland,genre:'Rock'}).slice(0,8).every(a=>geographyMatches(catalogOrigin(a),ukIreland)&&datedActivity(a,era)&&a.genres.includes('Rock')));
+console.log('Multiple geography tests passed: country union, mixed regions, existing links, combined genre and era rules.');

@@ -9,8 +9,8 @@ import { catalogArtist, catalogOrigin, datedActivity, instantMatches, keyOf, ran
 import type { CatalogArtist } from "./artist-catalog";
 import { EraPicker } from "./era-picker";
 import { GeographyPicker } from "./geography-picker";
-import { geographyLabel, validGeography, validGeoEvidence, geographyMatches, canBookGeography } from "./geography";
-import type { Geography, GeoEvidence } from "./geography";
+import { geographyLabel, normalizeGeography, validGeoEvidence, geographyMatches, canBookGeography } from "./geography";
+import type { GeographySelection, GeoEvidence } from "./geography";
 import { eraLabel, validEra, validEvidence, overlapsEra } from "./era";
 import type { Era, EraEvidence } from "./era";
 import { FestivalHistory } from "./festival-history";
@@ -21,7 +21,7 @@ import { FESTIVALS, festivalById, festivalGenre, stageLimit } from "./festivals"
 import type { FestivalPreset } from "./festivals";
 
 type Days = number;
-type Rules = { days: Days; budget: number; genre: string; preset?: string; era?:Era; geo?:Geography };
+type Rules = { days: Days; budget: number; genre: string; preset?: string; era?:Era; geo?:GeographySelection };
 type Artist = { id: string; name: string; listeners: number; genres: string[]; image?: string; manual?: boolean; special?: boolean; historical?: boolean; estimated?: boolean; timingEstimated?: boolean; spotifyId?: string; eraEvidence?:EraEvidence; geoEvidence?:GeoEvidence; day: number; stage: number; start: number; duration: number };
 type Candidate = Omit<Artist, "stage" | "start" | "duration">;
 type Plan = Rules & { name: string; acts: Artist[]; stages: number[]; historical?: boolean; stageNames?: string[][]; historyNote?: string };
@@ -160,8 +160,8 @@ function validate(p:any):Plan{
   const historical=p.historical===true&&!!preset;
   if(p.era!==undefined&&(preset||!validEra(p.era)))throw new Error("Invalid era");
   const era:Era|undefined=p.era;
-  if(p.geo!==undefined&&(preset||!validGeography(p.geo)))throw new Error("Invalid geography");
-  const geo:Geography|undefined=p.geo;
+  const geo=normalizeGeography(p.geo);
+  if(p.geo!==undefined&&(preset||!geo))throw new Error("Invalid geography");
   const legacy=!Array.isArray(p.stages);
   const stages:number[]=legacy?Array.from({length:p.days},()=>1):p.stages;
   if(stages.length!==p.days||stages.some(s=>!Number.isInteger(s)||s<1||s>stageLimit(preset?.id)))throw new Error("Invalid stages");
@@ -229,7 +229,7 @@ async function readLink(token:string){
 }
 function Avatar({a}:{a:{image?:string;name:string}}){const [failed,setFailed]=useState(false);return <div className="avatar">{a.image&&!failed?<img src={a.image} alt="" onError={()=>setFailed(true)}/>:<Music2 size={20}/>}</div>}
 function Budget({p}:{p:Plan}){const used=cost(p),pct=used/p.budget*100,over=used>p.budget;return <div className={"budget"+(over?" budget-over":"")}><div className="budget-line"><div><div className="eyebrow">{over?"OVER BUDGET":"LISTENERS REMAINING"}</div><strong>{num(Math.abs(p.budget-used))}</strong></div><div className="budget-right"><b>{num(p.budget)} total</b><br/><span>{p.historical?new Set(p.acts.map(artistKey)).size+" artists · "+p.acts.length+" sets":p.acts.length+" "+(p.acts.length===1?"act":"acts")}{p.historical?" · Est.":""}</span></div></div><div className="meter" role="progressbar" aria-label="Listener budget used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100,Math.round(pct))}><i style={{width:Math.min(100,pct)+"%"}}/></div>{over&&<p className="budget-warning">Remove or swap artists before finishing.</p>}</div>}
-function RuleTags({p}:{p:Rules}){const f=festivalById(p.preset);return <div className="tags">{f&&<span className="preset-tag">{f.name}</span>}<span>{label(p.days,p.preset)}</span>{f&&<span>{f.stageCap} {f.stageCap===1?"stage":"stages"} max</span>}{p.genre&&<span><Lock size={13}/>{festivalGenre(p.genre,p.preset)}</span>}{p.era&&<span><Lock size={13}/>{eraLabel(p.era)}</span>}{p.geo&&<span><Lock size={13}/>{geographyLabel(p.geo)}</span>}</div>}
+function RuleTags({p}:{p:Rules}){const f=festivalById(p.preset);return <div className="tags">{f&&<span className="preset-tag">{f.name}</span>}<span>{label(p.days,p.preset)}</span>{f&&<span>{f.stageCap} {f.stageCap===1?"stage":"stages"} max</span>}{p.genre&&<span><Lock size={13}/>{festivalGenre(p.genre,p.preset)}</span>}{p.era&&<span><Lock size={13}/>{eraLabel(p.era)}</span>}{p.geo?.map(g=><span key={g}><Lock size={13}/>{geographyLabel(g)}</span>)}</div>}
 function SmileLogo(){return <svg width="32" height="32" viewBox="0 0 40 40" fill="none" aria-hidden="true"><g fill="currentColor"><ellipse cx="10" cy="19" rx="4.5" ry="3.4" transform="rotate(-25 10 19)"/><ellipse cx="26" cy="19" rx="4.5" ry="3.4" transform="rotate(-25 26 19)"/></g><path d="M14 18V5c0 4 5 5 7 8M30 18V5c0 4 5 5 7 8" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/><path d="M7 27c7 9 19 9 26 0" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg>}
 function DayTabs({p,active,setActive}:{p:Plan;active:number;setActive:(d:number)=>void}){return p.days>1?<nav className={"day-tabs"+(p.days>3?" many-days":"")} aria-label="Festival days">{names(p.days,p.preset).map((day,i)=><button key={day} className={active===i?"selected":""} aria-pressed={active===i} onClick={()=>setActive(i)}>{day}<span>{p.acts.filter(a=>a.day===i).length}</span></button>)}</nav>:null}
 
@@ -384,6 +384,7 @@ export default function ConcertLe(){
     const b=Number(budgetText.replace(/,/g,""));
     if(!Number.isSafeInteger(b)||b<1||b>(rules.preset?PRESET_MAX:MAX)){setNotice("Enter a listener budget between 1 and 1,000,000,000.");return}
     if(locked&&!rules.genre){setNotice("Choose a genre or turn off the genre lock.");return}
+    if(rules.geo&&!rules.geo.length){setNotice("Choose a country or region, or turn off the geography lock.");return}
     if(plan&&plan.acts.length&& !window.confirm("Starting a new concert replaces the draft saved on this device. Continue?"))return;
     enterBuilder({days:rules.days,budget:b,genre:locked?rules.genre:"",preset:rules.preset,era:rules.preset?undefined:rules.era,geo:rules.preset?undefined:rules.geo,name:name.trim()||"Dreamfest!",acts:[],stages:Array.from({length:rules.days},()=>1)})
   }
@@ -425,7 +426,7 @@ export default function ConcertLe(){
       fail(a.manual||!a.genres.length?"Genre could not be verified. Only verified "+p.genre+" artists can join this festival.":a.name+" doesn't match the "+p.genre+" genre lock.");return false
     }
     if(!canBookEra(a,p.era)){fail("Artist activity could not be verified for "+eraLabel(p.era!)+".");return false}
-    if(!canBookGeography(a,p.geo)){fail(a.geoEvidence?a.name+" doesn't match the "+geographyLabel(p.geo!)+" geography lock.":"Artist origin could not be verified.");return false}
+    if(!canBookGeography(a,p.geo)){fail(a.geoEvidence?a.name+" doesn't match your geography lock.":"Artist origin could not be verified.");return false}
     const used=cost(p),nextCost=uniqueCost(remaining)+a.listeners;
     if(nextCost>p.budget&&(!target||nextCost>=used)){fail("Over budget! "+a.name+" needs "+num(Math.max(0,nextCost-p.budget))+" more listeners."+ (target?" The original artist is unchanged.":""),true);return false}
     if(target){
@@ -439,7 +440,7 @@ export default function ConcertLe(){
     update({...p,acts:[...p.acts,{...a,stage:s,start,duration}]});resetPlaylist();clearSearch();setBookingStart(null);setNotice(a.name+" added to "+names(p.days,p.preset)[a.day]+", "+stageTitle(p,a.day,s)+" at "+time(start)+".");setTimelineFocus({day:a.day,stage:s,minute:start});return true
   }
   function openManual(reason:string,n=query){
-    if(current.current?.geo){fail("Only artists with verified origin in "+geographyLabel(current.current.geo)+" can be booked.");setManual(false);return}
+    if(current.current?.geo){fail("Only artists with a verified origin in your selected countries or regions can be booked.");setManual(false);return}
     if(current.current?.era){fail("Only artists with verified activity in "+eraLabel(current.current.era)+" can be booked.");setManual(false);return}
     if(current.current?.genre){fail("This genre-locked festival only accepts Spotify artists with verified "+current.current.genre+" genre metadata.");setManual(false);return}
     setManualReason(reason);setManualName(n.trim().slice(0,100));setManualCost("");setManualGenre("");setManual(true);setResults([]);setPredicting(false);setDidYouMean(false)
@@ -478,7 +479,7 @@ export default function ConcertLe(){
     if(exact.length===1)return exact[0];
     throw Error(exact.length?"Multiple Spotify artists share that name. Search and select the intended artist.":"Artist not found on Spotify.");
   }
-  async function candidate(r:Result,day:number,era?:Era,geo?:Geography):Promise<Candidate>{
+  async function candidate(r:Result,day:number,era?:Era,geo?:GeographySelection):Promise<Candidate>{
     const resolved=await resolveResult(r);
     // Both independent checks run together rather than making the listener
     // lookup wait for the external music-history lookup.
@@ -492,12 +493,12 @@ export default function ConcertLe(){
     const origin=geo?catalogOrigin(entry):undefined;
     const curatedOrigin=origin&&await identity?origin:undefined;
     // Reject a known mismatch before spending a live listener-count lookup.
-    if(geo&&curatedOrigin&&!geographyMatches(curatedOrigin,geo))throw Error(resolved.name+" doesn't match the "+geographyLabel(geo)+" geography lock.");
+    if(geo&&curatedOrigin&&!geographyMatches(curatedOrigin,geo))throw Error(resolved.name+" doesn't match your geography lock.");
     const curated=era?datedActivity(entry,era):undefined;
     const reportTask=era?(curated?identity.then(same=>same?{eligible:true,evidence:curated}:getEra(resolved.id,era)):getEra(resolved.id,era)):Promise.resolve(undefined);
     const geoTask=geo?(curatedOrigin?Promise.resolve(curatedOrigin):getGeography(resolved.id)):Promise.resolve(undefined);
     const [data,report,geoEvidence]=await Promise.all([getArtist(resolved.id),reportTask,geoTask]);
-    if(geo&&!geographyMatches(geoEvidence,geo))throw Error(resolved.name+" doesn't match the "+geographyLabel(geo)+" geography lock.");
+    if(geo&&!geographyMatches(geoEvidence,geo))throw Error(resolved.name+" doesn't match your geography lock.");
     let eraEvidence:EraEvidence|undefined;
     if(era){
       if(!report?.eligible||!validEvidence(report.evidence)||!canBookEra({eraEvidence:report.evidence} as Candidate,era)){
@@ -536,12 +537,12 @@ export default function ConcertLe(){
     if(budget<=0){fail("No listener budget remaining.",true);return}
     const seq=++request.current,day=active;
     submitted.current=normalize(query);setError("");setNotice("");setResults([]);setManual(false);setDidYouMean(false);setPredicting(false);setBusy(true);setRandomBusy(true);
-    const missKey=(a:CatalogArtist)=>[p.genre,p.era?.from,p.era?.to,p.geo,keyOf(a.name)].join(":");
+    const missKey=(a:CatalogArtist)=>[p.genre,p.era?.from,p.era?.to,p.geo?.slice().sort().join(","),keyOf(a.name)].join(":");
     const scored=randomPool({era:p.era,geo:p.geo,genre:p.genre,preset:p.preset,budget,booked:new Set(p.acts.map(a=>keyOf(a.name))),
       warm:a=>!!a.id&&((artistCache.get(a.id)?.until??0)>Date.now()),
       recentFailure:a=>(randomMisses.get(missKey(a))??0)>Date.now()
     }).slice(0,p.era||p.genre||p.geo?8:5);
-    if(!scored.length){setBusy(false);setRandomBusy(false);fail(p.geo?"No more Random artists indexed for "+geographyLabel(p.geo)+". Try searching for an artist.":"No more artists in the Random pool. Try searching.");return}
+    if(!scored.length){setBusy(false);setRandomBusy(false);fail(p.geo?"No more Random artists indexed for your selected places. Try searching for an artist.":"No more artists in the Random pool. Try searching.");return}
     function rememberMiss(a:CatalogArtist){
       randomMisses.set(missKey(a),Date.now()+90_000);
       if(randomMisses.size>240)randomMisses.delete(randomMisses.keys().next().value!);

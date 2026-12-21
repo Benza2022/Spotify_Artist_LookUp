@@ -1,6 +1,7 @@
 // Country/territory codes (ISO 3166-1 alpha-2). Regions intentionally overlap:
 // Latin America and the Caribbean, for example, are also in the Americas.
 export type Geography=string;
+export type GeographySelection=Geography[];
 export type GeoEvidence={countries:string[];source:"ConcertLe catalog"|"MusicBrainz"|"Wikidata"};
 const group=(label:string,codes:string)=>({label,countries:codes.split(" ")});
 const north="CA US BM GL PM",central="BZ CR SV GT HN MX NI PA",caribbean="AI AG AW BS BB BQ VG KY CU CW DM DO GD GP HT JM MQ MS PR BL KN LC MF VC SX TT TC VI";
@@ -26,17 +27,30 @@ export const REGIONS:Record<string,{label:string;countries:string[]}>={
 };
 const names=new Intl.DisplayNames(["en"],{type:"region"});
 const codes=new Set(Object.values(REGIONS).flatMap(r=>r.countries).concat(["AQ","BV","GS","HM","TF","IO","CC","CX"]));
-export const COUNTRIES=[...codes].map(code=>({code,label:names.of(code)||code})).sort((a,b)=>a.label.localeCompare(b.label));
+export const COUNTRIES=Array.from(codes).map(code=>({code,label:names.of(code)||code})).sort((a,b)=>a.label.localeCompare(b.label));
 export function validGeography(value:unknown):value is Geography{return typeof value==="string"&&(codes.has(value)||Object.prototype.hasOwnProperty.call(REGIONS,value));}
-export function geographyLabel(value:Geography){return Object.prototype.hasOwnProperty.call(REGIONS,value)?REGIONS[value].label:names.of(value)||value;}
+// Shared URLs and stored drafts from the original geography lock used one
+// string. Normalize both formats into a nonempty, duplicate-free selection.
+export function normalizeGeography(value:unknown):GeographySelection|undefined{
+  if(validGeography(value))return [value];
+  if(!Array.isArray(value)||!value.length||value.length>COUNTRIES.length+Object.keys(REGIONS).length||!value.every(validGeography))return undefined;
+  return Array.from(new Set<Geography>(value));
+}
+export function geographyLabel(value:Geography|GeographySelection):string{
+  if(Array.isArray(value))return new Intl.ListFormat("en",{type:"disjunction"}).format(value.map(v=>geographyLabel(v)));
+  return Object.prototype.hasOwnProperty.call(REGIONS,value)?REGIONS[value].label:names.of(value)||value;
+}
 export function validGeoEvidence(value:unknown):value is GeoEvidence{
   if(!value||typeof value!=="object")return false;
   const e=value as GeoEvidence;
   return Array.isArray(e.countries)&&e.countries.length>0&&e.countries.length<=12&&e.countries.every(c=>codes.has(c))&&["ConcertLe catalog","MusicBrainz","Wikidata"].includes(e.source);
 }
-export function geographyMatches(e:GeoEvidence|undefined,geo?:Geography){
-  return !geo||validGeoEvidence(e)&&e.countries.some(c=>Object.prototype.hasOwnProperty.call(REGIONS,geo)?REGIONS[geo].countries.includes(c):c===geo);
+export function geographyMatches(e:GeoEvidence|undefined,geo?:Geography|GeographySelection){
+  if(geo===undefined)return true;
+  const selected=normalizeGeography(geo);
+  // Union, not intersection: any selected country OR region is eligible.
+  return !!selected&&validGeoEvidence(e)&&selected.some(g=>e.countries.some(c=>Object.prototype.hasOwnProperty.call(REGIONS,g)?REGIONS[g].countries.includes(c):c===g));
 }
-export function canBookGeography(a:{special?:boolean;manual?:boolean;geoEvidence?:GeoEvidence},geo?:Geography){
-  return !geo||!!a.special||(!a.manual&&geographyMatches(a.geoEvidence,geo));
+export function canBookGeography(a:{special?:boolean;manual?:boolean;geoEvidence?:GeoEvidence},geo?:Geography|GeographySelection){
+  return geo===undefined||!!a.special||(!a.manual&&geographyMatches(a.geoEvidence,geo));
 }

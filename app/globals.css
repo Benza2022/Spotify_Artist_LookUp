@@ -1146,3 +1146,11 @@ button.primary:not(:disabled):hover,.card button.primary:not(:disabled):hover,.s
 @media(max-width:760px){
   .mode-choice{min-height:clamp(132px,22vh,190px)}
 }
+
+/* Geography selections use the same quiet palette as the other rule controls. */
+.geography-lock .geo-selected{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 0}
+.geography-lock .geo-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;overflow-wrap:anywhere;padding:4px 9px;border-radius:7px;border:1px solid #a7bba9;background:#e2ebdf;color:#28543e;font-size:.88rem;font-weight:800;min-height:34px}
+.geography-lock .geo-chip button{width:28px;height:28px;flex:none;display:grid;place-items:center;border:0;background:transparent;color:inherit;border-radius:5px;padding:0}
+.geography-lock .geo-chip button:hover{background:#cbdccb}
+.geography-lock .geo-add-label{margin:10px 0 0;display:block}
+.geography-lock .geo-add-label select{width:100%}

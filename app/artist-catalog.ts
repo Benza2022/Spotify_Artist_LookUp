@@ -5,7 +5,7 @@
 import catalog from "./artist-catalog.json";
 import origins from "./artist-origins.json";
 import {geographyMatches} from "./geography";
-import type {Geography,GeoEvidence} from "./geography";
+import type {Geography,GeographySelection,GeoEvidence} from "./geography";
 import type {Era,EraEvidence} from "./era";
 export type CatalogArtist={name:string;id?:string;listeners?:number;genres:string[];eras:number[][];activityYears?:number[]};
 export const CATALOG:CatalogArtist[]=catalog;
@@ -29,7 +29,7 @@ export function datedActivity(a:CatalogArtist|undefined,era:Era):EraEvidence|und
 export function careerHint(a:CatalogArtist,era:Era){return !!datedActivity(a,era)||a.eras.some(([from,to])=>from<=era.to&&to>=era.from)}
 // Bias Random toward dated matches, credible career hints and affordable
 // snapshots, without excluding artists on stale prices or incomplete hints.
-export function randomPool(opts:{era?:Era;geo?:Geography;genre:string;preset?:string;budget:number;booked:Set<string>;warm:(a:CatalogArtist)=>boolean;recentFailure:(a:CatalogArtist)=>boolean;rng?:()=>number}){
+export function randomPool(opts:{era?:Era;geo?:Geography|GeographySelection;genre:string;preset?:string;budget:number;booked:Set<string>;warm:(a:CatalogArtist)=>boolean;recentFailure:(a:CatalogArtist)=>boolean;rng?:()=>number}){
   const rng=opts.rng??Math.random;
   return CATALOG.filter(a=>!opts.booked.has(keyOf(a.name))).map(a=>{
     const dated=opts.era?!!datedActivity(a,opts.era):false;
