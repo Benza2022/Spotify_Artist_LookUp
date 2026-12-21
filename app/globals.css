@@ -465,3 +465,133 @@ input::placeholder,textarea::placeholder{color:#bed0b8}
 }
 
 .festival-option:is([data-festival="glastonbury"],[data-festival="stagecoach"],[data-festival="ultra"],[data-festival="burning-man"],[data-festival="woodstock-latest"],[data-festival="tomorrowland"],[data-festival="rock-in-rio"]){--ticket-hover:#0000000c}
+
+/* ConcertLe — printed festival ticket / summer poster palette. */
+:root{
+ --ink:#25283e;--muted:#62647b;--dark:#243252;--cream:#f5efe3;--paper:#fffdf8;
+ --lime:#324dbc;--line:#cfc9c0;--red:#a23438;--accent:#344fc5;--violet:#344fc5;
+ --violet-dark:#2c3d97;--violet-soft:#e7eafd;--shadow:0 4px 0 #292b431a;
+ color-scheme:light;
+}
+body{background-color:#f5efe3;background-image:radial-gradient(#534b7d12 1px,transparent 1px);background-size:22px 22px;color:var(--ink)}
+.topbar{border-color:#c8c0b5;background:#f8f3e9}
+.wordmark b{color:#272b46}.wordmark b span{color:#3c52bd}.wordmark small{color:#535874;letter-spacing:.115em}
+.mark{background:#fff;color:#3048a9;border:1px solid #ded8cc;box-shadow:3px 3px 0 #a59ec1}
+.icon-home{color:#313751;background:#fffdf8;border:1px solid #c5bdd1;box-shadow:0 2px 0 #d1c9b9}
+.icon-home:hover{color:#263896;background:#e7eafd}
+.eyebrow{color:#394fae}
+.back,.text-button,.booking-top b,.did-you-mean{color:#344aab}
+button.primary{color:#fff;background:#344fc5;border-color:#283fa5;box-shadow:0 3px 0 #182f86}
+button.primary:not(:disabled):hover{background:#263fab;color:#fff}
+button.primary:not(:disabled):active{box-shadow:0 1px 0 #182f86}
+button.secondary{color:#333854;background:#fffdf8;border-color:#c3bdd0;box-shadow:0 2px 0 #dad2c7}
+button.secondary:not(:disabled):hover{background:#ebeefa;color:#263896}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.timeline-scroll:focus-visible{outline:3px solid #687de0;outline-offset:3px}
+.card{background:#fffdf8;border-color:#d1c8bb;box-shadow:0 4px 0 #dcd4c6}
+input,select,textarea,.search-field{background:#fff;color:#25283e;border-color:#bdb9ca}
+input:disabled,select:disabled{background:#eeeae4;color:#45485e}
+input::placeholder,textarea::placeholder{color:#73758a}
+.genre-lock,.manual{background:#f0edf6;border-color:#d9d0e2}
+.check-label>input{accent-color:#344fc5}.check-label svg{color:#4c5fa9}
+.tags span{background:#e9ebf8;border-color:#c3c8e7;color:#35437c}
+.tags .preset-tag{background:#fae6c7;border-color:#dfbd8a;color:#72502b}
+.budget{background:#293454;border-color:#23304d;color:#fffdf3;box-shadow:0 4px 0 #c1b9af}
+.budget strong{color:#f8d18d}.budget .eyebrow{color:#e5ebff}
+.budget-right span,.budget-foot{color:#dbe0f3}.meter{background:#475475}.meter i{background:repeating-linear-gradient(90deg,#f1bf71 0 9px,#e6a95a 9px 11px)}
+.booking-top span,.booking-controls label{color:#5e6179}
+.search-field:focus-within{border-color:#5268d1;box-shadow:0 0 0 2px #5268d12a}
+.search-field>svg{color:#5e6c9e}
+.search-results>button{background:#f5f4fa;border-color:#d3cee2;color:#262a44}
+.search-results>button:hover{background:#e8ebfa}
+.search-results button>span{color:#354db2}
+.search-results .avatar{background:#e0e3f7;color:#4759ab}
+.error{background:#ffece9;color:#972b37;border-color:#dfa5a5}
+.notice{background:#e6f0ef;color:#23584d;border-color:#b7d2c8}
+.shake .search-field{border-color:#d96a6a}
+.day-tabs button{background:#f9f7f2;color:#353951;border-color:#c9c4d1}
+.day-tabs button.selected{background:#354fc3;border-color:#354fc3;color:#fff}
+.day-tabs button span{background:#ffffff2b}.day-tabs button:not(.selected) span{background:#e2e1e8}
+.timeline-card,.poster-day{background:#fff;color:#25283e;border-color:#ccc9d8;box-shadow:0 4px 0 #dcd4c6}
+.timeline-title,.timeline-help{background:#fffdfa;border-color:#ddd8e1}
+.timeline-title p,.timeline-help{color:#666981}
+.timeline-title button.secondary{color:#2c429c;background:#e9ebfb;border-color:#bfc7e2}
+.timeline-title button.secondary:not(:disabled):hover{background:#dce2fa}
+.timeline-scroll{background:#fff;scrollbar-color:#a5acd0 #e9eaf3;overflow-anchor:none;scroll-behavior:auto;touch-action:pan-x pan-y}
+.time-axis{background:#ebedf7;color:#374467}
+.stage-label{background:#e9ebf7;color:#38466c;border-color:#d1d6e8}
+.stage-label.stage-selected{background:#dce3ff;color:#2d3f91}.stage-label.stage-selected svg{color:#354fc3}
+.stage-count,.stage-label.axis-label{color:#636a8b}
+.axis-track{border-color:#cfd3e3}.hour-label{background:#ebedf7;color:#435271}
+.stage-track{background-color:#fff;background-image:linear-gradient(to bottom,#c5cadf 1px,transparent 1px),linear-gradient(to bottom,#ebedf6 1px,transparent 1px);border-color:#d3d6e7}
+.stage-selected-track{background-color:#f9faff}
+.timeline-empty{color:#696f8d}
+.timeline-act{color:#25283e;border-color:#2b2b4440;box-shadow:0 2px 0 #33334a20}
+.timeline-act.special{color:#222008;border-color:#b78604}
+.slot-resize{background:#25283e20}.slot-resize:hover{background:#25283e40}
+.editable .slot-main,.editable .slot-resize{touch-action:none;user-select:none;-webkit-user-select:none}
+.editable .timeline-act{overflow-anchor:none}
+.editable .dragging-column{position:relative;z-index:4}
+.dragging-act{z-index:8!important;box-shadow:0 8px 18px #27304f55;outline:2px solid #334ebd;cursor:grabbing}
+.dragging-act .slot-main{cursor:grabbing}
+.dragging-act.invalid-drop{outline:3px dashed #c14645;opacity:.86}
+.edit-overlay{background:#2327409c}.edit-dialog{background:#fffdf8;box-shadow:0 12px 35px #292f4e3d}
+.edit-actions .remove-act{color:#a83842}
+.legend,.hint{color:#65677d}
+.track-group{border-color:#d6cfe2;background:#f9f6f0}
+.track-group h4{background:#e4e8fb;color:#303f91}
+.track-group h4 span,.track-missing{color:#66677e}
+.track-group a{border-color:#d7d7ec}.track-group a:hover{background:#e7ebfd}
+.playlist-songs{background:#fffdf8;border-color:#d3ccd9}
+.playlist-song+.playlist-song{border-color:#ded8e4}
+.playlist-song>a,.song-unavailable{color:#25283e}.playlist-song>a:hover{background:#edf0ff}
+.song-index,.song-artist,.song-unavailable .song-info small{color:#65677e}.song-artist:before{color:#8685a0}
+.playlist-song>a>svg,.song-search-link{color:#3e56ba}
+.view-switch{background:#eceaf2;border-color:#d0cadd}.view-switch button{color:#515777}.view-switch .selected{background:#354fc3;color:#fff}
+.final-workspace .workspace-title{border-color:#364fb8}
+.poster-stats{color:#5b6080}.poster-stats b{color:#3548a5}
+.poster-day-head{background:#e6e9f8;border-color:#485aab}
+.poster-day-head::before{background:repeating-linear-gradient(90deg,#35449d 0 13px,#9aa8dd 13px 26px)}
+.poster-day-head h3,.poster-day-cost{color:#303f83}
+.poster-day-head p,.poster-day-cost small{color:#58638a}
+.poster-act{background:#fffefa;border-color:#d5d6e4}.poster-special{background:#fff6db;border-color:#dec783}
+.poster-time,.poster-stage,.poster-listeners,.poster-artist-meta{color:#485478}
+.poster-stage{background:#e7eaf7;border-color:#d0d6e9}
+.poster-empty{color:#656c89}
+.share-details{color:#66677d}.share-details summary{color:#394ca4}
+.selected-booking-time{color:#4053a9!important}
+.selected-booking-time button{border-color:#b9c1e1;color:#4053a9}.selected-booking-time button:hover{background:#e1e7fb}
+.landing-footer{color:#55596f}.landing-footer i{background:#e4e7f7;color:#35469d;border-color:#bdc6e9}
+footer{color:#64677b;border-color:#d2cabe}
+.picker-heading p,.estimate-note{color:#5e6176}.estimate-note a{color:#354ca9}
+.festival-option{box-shadow:0 4px 0 #b4a99a}
+.festival-option:hover{box-shadow:0 6px 0 #b4a99a}
+.festival-option:focus-within{outline-color:#3b53ba}
+.festival-metrics{gap:8px 12px}
+.festival-option .estimate-details a{color:var(--ticket-ink)}
+
+.simple-landing{max-width:1050px;padding-top:0}
+.mode-choices{max-width:1050px;gap:22px}
+.mode-choice{min-height:246px;border-radius:17px;padding:31px;box-shadow:0 6px 0 #282b4530;position:relative;align-items:flex-start;flex-direction:column;gap:17px}
+.mode-choice.festival-mode{background:#334fc1;color:#fff;border-color:#253d9e}
+.mode-choice.own-mode{background:#efb497;color:#362a3e;border-color:#cc8e74}
+.mode-choice>svg:first-child{width:43px;height:43px;margin:0;padding:8px;border-radius:10px;background:#ffffff24}
+.mode-choice>svg:last-child{position:absolute;right:24px;bottom:27px;width:36px;height:36px;padding:7px;border:1px solid currentColor;border-radius:50%;margin:0}
+.mode-choice span{padding-right:40px;gap:10px}
+.mode-choice strong{font-size:clamp(1.9rem,3.4vw,2.65rem);line-height:1.08}
+.mode-choice small{font-size:1.02rem;line-height:1.45;max-width:330px}
+.mode-choice:hover{box-shadow:0 9px 0 #282b4530}
+.mode-choice:active{box-shadow:0 2px 0 #282b4530}
+.resume-wrap{margin-top:20px}
+@media(max-width:680px){
+ .topbar{background:#f8f3e9}
+ .wordmark small{letter-spacing:.08em}
+ .mode-choices{gap:12px}
+ .mode-choice{min-height:106px;flex-direction:row;align-items:center;padding:17px 14px;gap:10px;border-radius:11px;box-shadow:0 4px 0 #282b4530}
+ .mode-choice>svg:first-child{width:30px;height:30px;padding:4px}
+ .mode-choice>svg:last-child{position:static;width:26px;height:26px;padding:4px;margin-left:auto}
+ .mode-choice span{padding-right:0;gap:5px;flex:1}
+ .mode-choice strong{font-size:1.4rem;line-height:1.13}
+ .mode-choice small{font-size:.83rem;line-height:1.35}
+ .resume-wrap{margin-top:13px}
+ .timeline-title .add-stage{font-size:.74rem}
+}
