@@ -9,7 +9,7 @@ export const historyKey=(s:string)=>s.normalize("NFKD").replace(/\p{M}/gu,"").to
 // Do not turn sports, film, workshops or other expressly non-music spaces into artist bookings.
 const excludedStages=/humblewell|apocalypse museum|speakers forum|cinema|walkabouts|circus field|glebeland|astrolabe theatre|free university|cabaret|poetry&words|kidzfield|sportinsel|action & activity|designmarkt|sicheres wien|field of dreams/i;
 const excludedActs=/^(?:discovery|game time|opening kidz party|tba|tbc|closing|stage change|soundcheck|break|pause|doors open)$/i;
-const fallbackCosts:Record<string,number>={coachella:350000,glastonbury:50000,stagecoach:350000,ultra:350000,lollapalooza:350000,bonnaroo:350000,"burning-man":250000,"woodstock-latest":650000,donauinselfest:50000,tomorrowland:200000,"rock-in-rio":250000,sxsw:100000};
+const fallbackCosts:Record<string,number>={coachella:350000,glastonbury:50000,stagecoach:350000,ultra:350000,lollapalooza:350000,bonnaroo:350000,"burning-man":250000,"monsters-of-rock":200000,"woodstock-latest":650000,donauinselfest:50000,tomorrowland:200000,"rock-in-rio":250000,sxsw:100000};
 const snap=(n:number)=>Math.round(n/5)*5;
 function clock(s:string,meridiem?:string){
   const m=s.trim().match(/^(\d{1,2})(?:[:h.](\d{1,2}))?\s*(h|am|pm)?$/i);
@@ -85,7 +85,7 @@ export function importArchive(preset:FestivalPreset,archive:Archive,counts:Recor
         if(start===null){skipped++;continue;}
         const timingEstimated=!timing||originalDuration===null||timing.start!==start||originalDuration!==duration;
         if(timingEstimated)adjusted++;
-        const a:HistoricalAct={id:"archive-"+(serial++),name,listeners,genres:[],day,stage,start,duration,historical:true,estimated:known===undefined,timingEstimated};
+        const a:HistoricalAct={id:"archive-"+(serial++),name,listeners,genres:preset.id==="monsters-of-rock"?([["pantera","metallica"].includes(key)?"Metal":"Rock"]):[],day,stage,start,duration,historical:true,estimated:known===undefined,timingEstimated};
         placed.push(a);acts.push(a);cursor=Math.min(HISTORY_CLOSE-15,start+duration);
       }
     });
