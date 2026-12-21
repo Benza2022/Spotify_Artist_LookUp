@@ -11,7 +11,14 @@ type Candidate = Omit<Artist, "stage" | "start" | "duration">;
 type Plan = Rules & { name: string; acts: Artist[]; stages: number[] };
 type Result = { id: string; name: string; image?: string };
 type Track = { id: string; name: string; streams: number };
-type PlaylistGroup = { artist: Artist; tracks: Track[]; error?: string; custom?: string };
+type PlaylistGroup = { artist: Artist; tracks: Track[]; error?: string };
+type PlaylistEntry = { artist: Artist; track?: Track; error?: string; custom?: string };
+function mixPlaylist(groups:PlaylistGroup[]):PlaylistEntry[]{
+  const entries:PlaylistEntry[]=groups.flatMap<PlaylistEntry>(g=>g.tracks.length?g.tracks.map(track=>({artist:g.artist,track})):[{artist:g.artist,error:g.error}]);
+  // Shuffle once per generation. Manual edits and rerenders keep the same order.
+  for(let i=entries.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[entries[i],entries[j]]=[entries[j],entries[i]]}
+  return entries;
+}
 const DAILY = 100_000_000;
 const MAX = 1_000_000_000;
 const SAVE = "concertle-v2";
@@ -207,7 +214,7 @@ export default function ConcertLe(){
   const [budgetText,setBudgetText]=useState(num(DAILY)),[locked,setLocked]=useState(false),[challenge,setChallenge]=useState(false),[name,setName]=useState("");
   const [active,setActive]=useState(0),[stage,setStage]=useState(0),[bookingStart,setBookingStart]=useState<number|null>(null),[query,setQuery]=useState(""),[results,setResults]=useState<Result[]>([]),[busy,setBusy]=useState(false);
   const [error,setError]=useState(""),[shake,setShake]=useState(false),[notice,setNotice]=useState(""),[manual,setManual]=useState(false),[manualName,setManualName]=useState(""),[manualCost,setManualCost]=useState(""),[manualGenre,setManualGenre]=useState(""),[manualReason,setManualReason]=useState("");
-  const [link,setLink]=useState(""),[linkBusy,setLinkBusy]=useState(false),[playlist,setPlaylist]=useState<PlaylistGroup[]|null>(null),[playlistBusy,setPlaylistBusy]=useState(false);
+  const [link,setLink]=useState(""),[linkBusy,setLinkBusy]=useState(false),[playlist,setPlaylist]=useState<PlaylistEntry[]|null>(null),[playlistBusy,setPlaylistBusy]=useState(false);
   const [predicting,setPredicting]=useState(false),[didYouMean,setDidYouMean]=useState(false);
   const [editing,setEditing]=useState<{id:string;day:number;stage:number;start:number;duration:number}|null>(null),[editError,setEditError]=useState("");
   const searchRef=useRef<HTMLInputElement>(null),current=useRef<Plan|null>(null),request=useRef(0);
@@ -218,7 +225,7 @@ export default function ConcertLe(){
   const resetPlaylist=()=>{playlistRun.current++;setPlaylist(null);setPlaylistBusy(false);setLink("")};
   useEffect(()=>{
     try{const raw=localStorage.getItem(SAVE);const old=localStorage.getItem(OLD);if(raw)update(validate(JSON.parse(raw)));else if(old)update(migrate(JSON.parse(old)))}catch{}
-    const read=async()=>{const token=location.hash.startsWith("#festival=")?location.hash.slice(10):"";if(token){try{setShared(await readLink(token));setOverviewMode("overview");setTimelineFocus(null);setActive(0);setStage(0);setBookingStart(null);setView("shared")}catch{setNotice("This concert link could not be opened.");setView("home")}}setReady(true)};
+    const read=async()=>{const token=location.hash.startsWith("#festival=")?location.hash.slice(10):"";if(token){try{setShared(await readLink(token));playlistRun.current++;setPlaylist(null);setPlaylistBusy(false);setNotice("");setOverviewMode("overview");setTimelineFocus(null);setActive(0);setStage(0);setBookingStart(null);setView("shared")}catch{setNotice("This concert link could not be opened.");setView("home")}}setReady(true)};
     void read();
     function onHash(){void read()}
     window.addEventListener("hashchange",onHash);return()=>window.removeEventListener("hashchange",onHash);
@@ -236,12 +243,17 @@ export default function ConcertLe(){
     if(plan&&plan.acts.length&& !window.confirm("Starting a new concert replaces the draft saved on this device. Continue?"))return;
     update({days:rules.days,budget:b,genre:locked?rules.genre:"",name:name.trim()||"My festival",acts:[],stages:Array.from({length:rules.days},()=>1)});setActive(0);setStage(0);setBookingStart(null);clearSearch();resetPlaylist();setNotice("");history.replaceState(null,"",location.pathname+location.search);setTimelineFocus(null);setView("builder");window.scrollTo({top:0})
   }
+  function retargetSearch(){
+    // Keep the typed artist, suggestions and manual details when changing destination.
+    // Cancel any in-flight booking that captured the previous day/stage/time.
+    request.current++;if(busy)submitted.current="";setBusy(false);setPredicting(false);setError("");setNotice("");setShake(false);
+  }
   function selectDay(d:number){
-    if(d!==active){clearSearch();setActive(d);setStage(0);setBookingStart(null);setTimelineFocus(null)}
+    if(d!==active){retargetSearch();setActive(d);setStage(0);setBookingStart(null);setTimelineFocus(null)}
   }
   function chooseStage(s:number,start?:number){
-    if(s!==stage){clearSearch();setStage(s);setBookingStart(null)}
-    if(start!==undefined){setBookingStart(start);searchRef.current?.focus()}
+    if(s!==stage||start!==undefined){retargetSearch();setStage(s);setBookingStart(start??null)}
+    if(start!==undefined)searchRef.current?.focus();
   }
   function addStage(){
     const p=current.current;if(!p||p.stages[active]>=3)return;
@@ -292,7 +304,7 @@ export default function ConcertLe(){
       }catch{if(request.current===seq)setResults([])}finally{if(request.current===seq)setPredicting(false)}
     },750);
     return()=>window.clearTimeout(timer)
-  },[query,busy,manual,view]);
+  },[query,busy,manual,view,active,stage,bookingStart]);
   async function detail(r:Result,day:number,seq:number){
     try{
       const response=await fetch("/api/artist?id="+encodeURIComponent(r.id));const data=await response.json();
@@ -387,12 +399,12 @@ export default function ConcertLe(){
           return {artist:a,tracks:selected,error:selected.length?undefined:"No tracks returned. Add a song by name below."};
         }catch(e){return {artist:a,tracks:[],error:e instanceof Error?e.message:"Tracks unavailable."}}
       }));
-      if(playlistRun.current!==run)return;groups.push(...batch);setPlaylist([...groups]);
+      if(playlistRun.current!==run)return;groups.push(...batch);
     }
-    if(playlistRun.current===run){setPlaylistBusy(false);setNotice("Pregame tracklist ready. Your festival overview is above.");}
+    if(playlistRun.current===run){setPlaylist(mixPlaylist(groups));setPlaylistBusy(false);setNotice("Pregame tracklist ready. Your festival overview is above.");}
   }
   const displayed=view==="shared"?shared:plan;
-  const playlistText=playlist?[displayed?.name||"ConcertLe playlist",...playlist.flatMap(g=>g.tracks.length?g.tracks.map(t=>g.artist.name+" — "+t.name+" | https://open.spotify.com/track/"+t.id):[g.artist.name+" — "+(g.custom||"song not available")])].join("\n"):"";
+  const playlistText=playlist?[displayed?.name||"ConcertLe playlist",...playlist.map(row=>row.track?row.track.name+" — "+row.artist.name+" | https://open.spotify.com/track/"+row.track.id:(row.custom?.trim()||"song not available")+" — "+row.artist.name)].join("\n"):"";
   return <div className="site">
     <header className="topbar"><button className="wordmark" onClick={home} aria-label="ConcertLe home"><span className="mark"><SmileLogo/></span><span><b>Concert<span>Le</span></b><small>BUILD YOUR OWN MUSIC FESTIVAL</small></span></button><button className="icon-home" onClick={home} aria-label="Home"><Home size={20}/><span>Home</span></button></header>
     <main>
@@ -410,9 +422,9 @@ export default function ConcertLe(){
       {view==="shared"&&<div className="challenge-actions"><button className="primary" onClick={()=>setup(displayed)}>Create with the same rules <ArrowRight size={18}/></button><button className="secondary" onClick={()=>setup()}>Start from scratch <Plus size={18}/></button></div>}
       {view==="finish"&&<div className="finish-actions"><button className="primary" disabled={!link||linkBusy} onClick={()=>nativeShare(displayed)}><Share2 size={18}/> Share concert</button><button className="secondary" disabled={!link} onClick={()=>copy(link,"Concert link copied.")}><Copy size={17}/> Copy link</button><details className="share-details"><summary>Shareable link</summary><input aria-label="Shareable concert link" readOnly value={link} onFocus={e=>e.currentTarget.select()}/><small>Saved on this device. Your link is a snapshot.</small></details></div>}
       {view!=="builder"&&notice&&<div className="notice" role="status">{notice}</div>}
-      {view==="builder"&&<DayTabs p={displayed} active={active} setActive={selectDay}/>}
-      {view==="builder"?<div className="booking card"><div className="booking-top"><div><h2>Book an artist</h2><span>Adding to <b>{names(displayed.days)[active]} · Stage {stage+1}</b></span></div><div className="booking-controls">{displayed.stages[active]>1&&<label>Stage<select aria-label="Select booking stage" value={stage} onChange={e=>chooseStage(Number(e.target.value))}>{Array.from({length:displayed.stages[active]},(_,i)=><option key={i} value={i}>Stage {i+1}</option>)}</select></label>}<label>Start time<select aria-label="Booking start time" disabled={busy} value={bookingStart===null?"auto":bookingStart} onChange={e=>setBookingStart(e.target.value==="auto"?null:Number(e.target.value))}><option value="auto">Auto (from 8 AM)</option>{times.filter(t=>t<=CLOSE-15).map(t=><option value={t} key={t}>{time(t)}</option>)}</select></label></div></div>
+      {view==="builder"?<div className="booking card"><div className="booking-top"><div><h2>Book an artist</h2><span>Adding to <b>{names(displayed.days)[active]} · Stage {stage+1}</b>{bookingStart!==null&&<span className="selected-booking-time"> · {time(bookingStart)} <button type="button" aria-label="Clear selected booking time" title="Clear selected time" onClick={()=>{retargetSearch();setBookingStart(null)}}><X size={13}/></button></span>}</span></div><div className="booking-controls">{displayed.stages[active]>1&&<label>Stage<select aria-label="Select booking stage" value={stage} onChange={e=>chooseStage(Number(e.target.value))}>{Array.from({length:displayed.stages[active]},(_,i)=><option key={i} value={i}>Stage {i+1}</option>)}</select></label>}</div></div>
         <form className={"search-form"+(shake?" shake":"")} onSubmit={search}><div className="search-field"><Search size={20}/><input ref={searchRef} aria-label="Search for an artist" placeholder="Search for an artist on Spotify…" maxLength={100} value={query} onChange={e=>{request.current++;submitted.current="";setQuery(e.target.value);setBusy(false);setResults([]);setError("");setNotice("");setManual(false);setDidYouMean(false);setPredicting(false)}} required/><button type="button" className="clear" aria-label="Clear search" onClick={clearSearch}>{query&&<X size={17}/>}</button></div><button className="primary" disabled={busy||!query.trim()} type="submit">{busy?"Searching…":"Search"}</button></form>
+        <DayTabs p={displayed} active={active} setActive={selectDay}/>
         {error&&<div className="error" role="alert"><CircleAlert size={16}/>{error}</div>}{notice&&<div className="notice" role="status"><Check size={15}/>{notice}</div>}
         {predicting&&<p className="predicting" role="status">Finding artists…</p>}{didYouMean&&results.length>0&&<p className="did-you-mean" role="status">Did you mean one of these artists?</p>}{results.length>0&&<div className="search-results predictive-results">{results.map(r=><button key={r.id} disabled={busy} onClick={()=>addResult(r)}><Avatar a={r}/><strong>{r.name}</strong><span><Plus size={18}/> Book</span></button>)}</div>}
         {!manual&&!displayed.genre&&query.trim()&&!busy&&<button className="text-button" onClick={()=>openManual("Add an artist at a listener cost of your choosing.")}><Plus size={16}/> Can't find your artist? Add manually</button>}
@@ -426,7 +438,14 @@ export default function ConcertLe(){
       </>}
       {displayed.acts.length>0&&<div className="legend">{[...new Set(displayed.acts.filter(a=>!a.special).map(genreOf))].map(g=><span key={g}><i style={{background:COLORS[g]}}/>{g}</span>)}{displayed.acts.some(a=>a.special)&&<span><i style={{background:"#ffc52d"}}/>Special guest</span>}</div>}
       {view==="builder"?<div className="bottom-action"><span><Clock3 size={16}/> Changing set length never spends listeners.</span><button className="primary" disabled={!displayed.acts.length} onClick={finish}>Finish concert <ArrowRight size={18}/></button></div>:displayed.acts.length>0&&<section className="playlist card"><div className="playlist-top"><div><div className="eyebrow"><ListMusic size={16}/> PREGAME PLAYLIST</div><h2>Get in the festival mood.</h2><p>More stage time means more songs. A mix of popular tracks and lesser-streamed picks, when available.</p></div><button className="primary" disabled={playlistBusy} onClick={()=>buildPlaylist(displayed)}><Sparkles size={17}/>{playlistBusy?"Building playlist…":playlist?"Rebuild Pregame Playlist":"Build me a Pregame Playlist"}</button></div>
-       {playlist&&<div className="tracklist"><div className="tracklist-heading"><h3>{displayed.name}</h3><button className="secondary" onClick={()=>{setOverviewMode("overview");summaryRef.current?.scrollIntoView({behavior:"smooth",block:"start"})}}><ArrowUp size={16}/> Festival overview</button></div><p>ConcertLe tracklist · {playlist.reduce((n,g)=>n+g.tracks.length+(g.custom?1:0),0)} songs. Open tracks in Spotify; this is not yet saved to your Spotify account.</p>{playlist.map((g,i)=><div className="track-group" key={g.artist.id}><h4>{g.artist.name} <span>{g.artist.duration} min set</span></h4>{g.tracks.map(t=><a key={t.id} href={"https://open.spotify.com/track/"+t.id} target="_blank" rel="noreferrer"><Music2 size={17}/>{t.name}<ExternalLink size={14}/></a>)}{!g.tracks.length&&<div className="track-missing"><span>{g.error}</span><input aria-label={"Song for "+g.artist.name} placeholder="Add a song title" value={g.custom||""} onChange={e=>setPlaylist(old=>old?.map((x,j)=>i===j?{...x,custom:e.target.value}:x)||null)}/>{g.custom&&<a href={"https://open.spotify.com/search/"+encodeURIComponent(g.artist.name+" "+g.custom)} target="_blank" rel="noreferrer">Search Spotify <ExternalLink size={14}/></a>}</div>}</div>)}<button className="secondary" disabled={playlistBusy} onClick={()=>copy(playlistText,"Playlist tracklist copied.")}><Copy size={16}/> Copy tracklist</button><textarea className="copy-area" aria-label="Playlist tracklist" readOnly value={playlistText} onFocus={e=>e.currentTarget.select()}/></div>}
+       {playlist&&<div className="tracklist"><div className="tracklist-heading"><h3>{displayed.name}</h3><button className="secondary" onClick={()=>{setOverviewMode("overview");summaryRef.current?.scrollIntoView({behavior:"smooth",block:"start"})}}><ArrowUp size={16}/> Festival overview</button></div>
+         <p>ConcertLe tracklist · {playlist.reduce((n,row)=>n+(row.track||row.custom?.trim()?1:0),0)} songs. Open tracks in Spotify; this is not yet saved to your Spotify account.</p>
+         <ol className="playlist-songs">{playlist.map((row,i)=><li key={row.artist.id+"-"+(row.track?.id||"manual")} className="playlist-song">
+           {row.track?<a href={"https://open.spotify.com/track/"+row.track.id} target="_blank" rel="noreferrer"><span className="song-index">{i+1}</span><span className="song-info"><strong>{row.track.name}</strong><span className="song-artist">{row.artist.name}</span></span><ExternalLink size={15}/></a>:
+             <div className="song-unavailable"><span className="song-index">{i+1}</span><div className="song-info"><strong>{row.artist.name}</strong><small>{row.error}</small><input aria-label={"Song for "+row.artist.name} placeholder="Add a song title" value={row.custom||""} onChange={e=>setPlaylist(old=>old?.map((v,j)=>j===i?{...v,custom:e.target.value}:v)||null)}/>{row.custom?.trim()&&<a className="song-search-link" href={"https://open.spotify.com/search/"+encodeURIComponent(row.artist.name+" "+row.custom.trim())} target="_blank" rel="noreferrer">Search Spotify <ExternalLink size={14}/></a>}</div></div>}
+         </li>)}</ol>
+         <button className="secondary" disabled={playlistBusy} onClick={()=>copy(playlistText,"Playlist tracklist copied.")}><Copy size={16}/> Copy tracklist</button><textarea className="copy-area" aria-label="Playlist tracklist" readOnly value={playlistText} onFocus={e=>e.currentTarget.select()}/></div>}
+
       </section>}
       </section>:null}
     {editing&&plan&&<div className="edit-overlay" role="presentation" onClick={e=>{if(e.target===e.currentTarget)setEditing(null)}}><div className="edit-dialog card" role="dialog" aria-modal="true" aria-label="Edit set" onKeyDown={e=>{if(e.key==="Escape")setEditing(null)}}><div className="edit-heading"><div><div className="eyebrow">EDIT SET</div><h2>{plan.acts.find(a=>a.id===editing.id)?.name}</h2></div><button className="edit-close" aria-label="Close set editor" onClick={()=>setEditing(null)}><X size={21}/></button></div><form onSubmit={commitEdit}><div className="edit-fields">{plan.days>1&&<label>Day<select value={editing.day} onChange={e=>setEditing({...editing,day:Number(e.target.value),stage:0})}>{names(plan.days).map((d,i)=><option key={d} value={i}>{d}</option>)}</select></label>}<label>Stage<select value={editing.stage} onChange={e=>setEditing({...editing,stage:Number(e.target.value)})}>{Array.from({length:plan.stages[editing.day]},(_,i)=><option key={i} value={i}>Stage {i+1}</option>)}</select></label><label>Start time<select value={editing.start} onChange={e=>{const start=Number(e.target.value);setEditing({...editing,start,duration:Math.min(editing.duration,CLOSE-start)})}}>{times.filter(t=>t<=CLOSE-15).map(t=><option key={t} value={t}>{time(t)}</option>)}</select></label><label>End time<select value={editing.start+editing.duration} onChange={e=>setEditing({...editing,duration:Number(e.target.value)-editing.start})}>{times.filter(t=>t>=editing.start+15&&t<=editing.start+240).map(t=><option key={t} value={t}>{t===CLOSE?"12:00 AM (next day)":time(t)}</option>)}</select></label></div><p className="set-summary"><Clock3 size={16}/> {editing.duration} minutes · Listener cost unchanged</p>{editError&&<p role="alert" className="error">{editError}</p>}<div className="edit-actions"><button type="button" className="secondary remove-act" onClick={()=>remove(editing.id)}><X size={16}/> Remove act</button><button className="primary" type="submit">Save set <Check size={17}/></button></div></form></div></div>}
