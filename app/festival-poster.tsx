@@ -4,7 +4,7 @@ import {Download, Share2, Image as ImageIcon} from "lucide-react";
 import {drawFestivalPoster,posterFilename} from "./poster-art";
 import type {PosterPlan} from "./poster-art";
 
-export function FestivalPoster({plan,dayNames,link,children}:{plan:PosterPlan;dayNames:string[];link:string;children:React.ReactNode}){
+export function FestivalPoster({plan,genre,dayNames,link,children}:{plan:PosterPlan;genre:string;dayNames:string[];link:string;children:React.ReactNode}){
   const [image,setImage]=useState<{url:string;file:File}|null>(null);
   const [message,setMessage]=useState("");
   const [failed,setFailed]=useState(false);
@@ -18,7 +18,7 @@ export function FestivalPoster({plan,dayNames,link,children}:{plan:PosterPlan;da
         try{await document.fonts.load('900 60px "Nunito Variable"');await document.fonts.ready}catch{}
         if(!active)return;
         const canvas=document.createElement("canvas");
-        drawFestivalPoster(canvas,plan,JSON.parse(dayKey));
+        drawFestivalPoster(canvas,plan,JSON.parse(dayKey),genre);
         const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Image export unavailable")),"image/png"));
         if(!active)return;
         url=URL.createObjectURL(blob);
@@ -27,7 +27,7 @@ export function FestivalPoster({plan,dayNames,link,children}:{plan:PosterPlan;da
     }
     void render();
     return()=>{active=false;if(url)URL.revokeObjectURL(url)};
-  },[plan,dayKey]);
+  },[plan,dayKey,genre]);
   function download(){
     if(!image)return;
     const a=document.createElement("a");a.href=image.url;a.download=image.file.name;document.body.appendChild(a);a.click();a.remove();
@@ -51,7 +51,7 @@ export function FestivalPoster({plan,dayNames,link,children}:{plan:PosterPlan;da
     </div>
     <div className="festival-poster-sidebar">
       <div className="poster-export">
-        <div className="eyebrow">YOUR FESTIVAL POSTER</div>
+        
         <h1>{plan.name}</h1>
         <div className="poster-export-buttons">
           <button className="primary" disabled={!image} onClick={download}><Download size={19}/> Download poster</button>

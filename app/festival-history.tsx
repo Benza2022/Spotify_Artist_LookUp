@@ -39,10 +39,10 @@ export function FestivalHistory({preset,onBack,onBuild,onPreload,preloading,erro
     <button className="back" onClick={onBack}><ArrowLeft size={17}/> Back</button>
     <div className="history-hero festival-option" data-festival={preset.id}>
       <div className="history-hero-content">
-        <div className="history-kicker"><CalendarDays size={17}/> Historical lineup</div>
+        
         <h1>{preset.name} {archive?.edition??preset.edition}</h1>
-        <p>{preset.location} · {preset.dayNames.length} festival days</p>
-        {archive&&<div className="history-facts"><span><Music2 size={16}/> {count.toLocaleString()} programme entries</span><span>{archive.coverage}</span></div>}
+        <p>{preset.location} · {preset.dayNames.length} days</p>
+        {archive&&<div className="history-facts"><span><Music2 size={16}/> {count.toLocaleString()} sets</span><span>{archive.coverage}</span></div>}
       </div>
       <div className="history-hero-actions"><button className="history-build" disabled={!archive||preloading} onClick={onPreload}>{preloading?"Preloading…":"Preload & edit lineup"} <ArrowRight size={19}/></button><button className="history-start-empty" disabled={preloading} onClick={onBuild}>Build from scratch <ArrowRight size={16}/></button></div>
     </div>
@@ -50,13 +50,13 @@ export function FestivalHistory({preset,onBack,onBuild,onPreload,preloading,erro
     {!archive&&!error&&<div className="card history-loading" role="status">Loading the historical lineup…</div>}
     {error&&<div className="card history-loading" role="alert"><p>The archived lineup couldn’t be loaded.</p><button className="primary" onClick={()=>setAttempt(n=>n+1)}>Try again</button></div>}
     {archive&&<>
-      <div className="history-context card">
-        <p>{archive.note} Browse the original schedule here, or preload it into an editable festival. The preset budget stays fixed; some listener costs and missing times are estimated.</p>
+      <details className="history-context card"><summary>Sources & coverage</summary>
+        <p>{archive.note} Preloaded costs and missing times may be estimated.</p>
         <div className="history-sources">{archive.sources.map(s=><a key={s.url} href={s.url} target="_blank" rel="noreferrer">{s.name}<ExternalLink size={13}/></a>)}</div>
-      </div>
+      </details>
       <div className="history-controls card">
-        <label htmlFor="archive-search">Find an artist or stage</label>
-        <div className="history-search"><Search size={20}/><input id="archive-search" type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search the whole lineup…"/>{search&&<button aria-label="Clear search" onClick={()=>setSearch("")}><X size={18}/></button>}</div>
+        
+        <div className="history-search"><Search size={20}/><input id="archive-search" aria-label="Find an artist or stage" type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search the whole lineup…"/>{search&&<button aria-label="Clear search" onClick={()=>setSearch("")}><X size={18}/></button>}</div>
         <div className="history-day-tabs" aria-label="Festival dates">{archive.days.map((d,i)=><button key={d.label} aria-pressed={!searching&&i===dayIndex} className={!searching&&i===dayIndex?"selected":""} onClick={()=>{setDayIndex(i);setStageName("");setSearch("")}}>{d.label}<span>{total(d)}</span></button>)}</div>
         {!searching&&day&&day.stages.length>0&&<label className="history-stage-filter"><Layers size={18}/><select aria-label="Filter stages" value={stageName} onChange={e=>setStageName(e.target.value)}><option value="">All stages ({day.stages.length})</option>{day.stages.map(s=><option key={s.name} value={s.name}>{s.name}</option>)}</select></label>}
       </div>
@@ -69,7 +69,7 @@ export function FestivalHistory({preset,onBack,onBuild,onPreload,preloading,erro
           <ul>{s.acts.map(([n,t],j)=><li key={j}><strong>{n}</strong>{t&&<span><Clock3 size={13}/>{t}</span>}</li>)}</ul>
         </article>)}</div>
       </div>)}
-      <div className="history-bottom"><button className="primary" disabled={preloading} onClick={onPreload}>{preloading?"Preloading…":"Preload & edit lineup"} <ArrowRight size={18}/></button><button className="secondary" disabled={preloading} onClick={onBuild}>Build from scratch</button></div>
+
     </>}
   </section>
 }

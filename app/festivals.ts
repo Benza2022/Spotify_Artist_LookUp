@@ -25,4 +25,6 @@ const LEGACY_FESTIVALS: FestivalPreset[] = [
 export const festivalById=(id?:string)=>FESTIVALS.find(f=>f.id===id)??LEGACY_FESTIVALS.find(f=>f.id===id);
 export const festivalGenre=(genre:string)=>genre==="Electronic"?"EDM":genre||"Any genre";
 
-export const stageLimit=(preset?:string)=>festivalById(preset)?.stageCap??3;
+// Large defensive bound for malformed saved/shared plans, not a gameplay cap.
+export const CUSTOM_STAGE_SAFETY_LIMIT=1000;
+export const stageLimit=(preset?:string)=>festivalById(preset)?.stageCap??CUSTOM_STAGE_SAFETY_LIMIT;

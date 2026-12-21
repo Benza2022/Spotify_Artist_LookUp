@@ -799,3 +799,193 @@ footer{color:#dce7ff;border-color:#5a70c2}
  .lineup-manager-list{max-height:300px}
  .lineup-manager-row .secondary{min-height:40px;padding:6px 8px}
 }
+
+/* Black canvas, neutral controls, and color reserved for creative choices. */
+:root{
+ --ink:#141414;--muted:#5c5c5c;--dark:#101010;--paper:#fff;--cream:#080808;
+ --lime:#fff;--accent:#2459e0;--violet:#2459e0;--violet-dark:#123baa;--violet-soft:#f0f0f0;
+ --line:#d4d4d4;--shadow:none;--red:#b42325;
+}
+body{background:#080808;color:#f7f7f7;background-image:none}
+.topbar{background:#080808;border:0;border-bottom:1px solid #303030;border-radius:0;padding-top:19px;padding-bottom:19px}
+.wordmark{background:#fff;border-radius:10px;padding:8px 11px;gap:8px}
+.wordmark b,.wordmark b span{color:#111}.wordmark small{color:#505050}
+.mark{background:#fff;color:#111;border:0;box-shadow:none;width:36px;height:36px;transform:none}
+.mark svg{width:30px;height:30px}
+.icon-home{background:#1d1d1d;color:#fff;border:1px solid #474747;box-shadow:none}
+.icon-home:hover{background:#333;color:#fff}
+main{padding-top:25px}
+.back{background:#181818;color:#fff;border-color:#404040;padding:8px 12px;box-shadow:none}
+.back:hover{background:#333;color:#fff}
+.eyebrow,.workspace-title .eyebrow,.poster-finish-header .eyebrow{color:#bdbdbd}
+.card,.timeline-card,.edit-dialog,.poster-day,.playlist-songs{background:#fff;color:#151515;border-color:#d4d4d4;box-shadow:none;border-radius:10px}
+.card .eyebrow,.card .text-button,.card .did-you-mean{color:#3c3c3c}
+button.primary{background:#fff;color:#111;border:1px solid #fff;box-shadow:none}
+button.primary:not(:disabled):hover{background:#e5e5e5;color:#111;box-shadow:none}
+button.primary:not(:disabled):active{box-shadow:none}
+.card button.primary,.setup button.primary,.edit-dialog button.primary,.playlist button.primary,.booking button.primary{background:#171717;color:white;border-color:#171717}
+.card button.primary:not(:disabled):hover,.setup button.primary:not(:disabled):hover,.booking button.primary:not(:disabled):hover{background:#383838;color:#fff}
+button.secondary{background:#fff;color:#151515;border-color:#c9c9c9;box-shadow:none}
+button.secondary:not(:disabled):hover{background:#efefef;color:#151515;box-shadow:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.timeline-scroll:focus-visible{outline:3px solid #6285ff;outline-offset:2px}
+input,select,textarea,.search-field{color:#151515;border-color:#c9c9c9;background:#fff}
+input:disabled,select:disabled{color:#444;background:#ededed}
+input::placeholder,textarea::placeholder{color:#777}
+.check-label>input{accent-color:#141414}.check-label svg{color:#555}
+.genre-lock,.manual{background:#f3f3f3;border-color:#dbdbdb}
+.tags span,.tags .preset-tag{background:#242424;border:1px solid #444;color:#eaeaea}
+.card .tags span{background:#eee;color:#222;border-color:#ddd}
+.mode-choices{gap:19px;max-width:1050px}
+.mode-choice{position:relative;display:flex;justify-content:center;align-items:flex-start;min-height:235px;padding:32px;border-radius:12px;box-shadow:none;border:0}
+.mode-choice:hover{box-shadow:none;transform:translateY(-2px);filter:brightness(1.06)}
+.mode-choice:active{box-shadow:none;transform:translateY(0)}
+.mode-choice.festival-mode{background:#2354d3;color:#fff}
+.mode-choice.own-mode{background:#cd2828;color:#fff}
+.mode-choice span{padding-right:0;gap:12px}
+.mode-choice strong{font-size:clamp(1.9rem,3.4vw,2.65rem)}
+.mode-choice small{color:#fff;font-weight:650}
+.simple-landing{padding-top:0}
+.resume-wrap{margin-top:17px}
+.picker-heading{margin-bottom:17px}
+.picker-heading p,.estimate-note,.estimate-note a{color:#c7c7c7}
+.festival-option{box-shadow:none;border:0;border-radius:12px;--ticket-rule:#ffffff50;--ticket-chip:#00000019}
+.festival-option:hover{box-shadow:none;transform:translateY(-2px)}
+.festival-option:focus-within{outline-color:#fff}
+.festival-option[data-festival="coachella"]{--ticket:#ef7425;--ticket-edge:#ef7425}
+.festival-option[data-festival="glastonbury"]{--ticket:#16843e;--ticket-edge:#16843e}
+.festival-option[data-festival="stagecoach"]{--ticket:#edb926;--ticket-edge:#edb926}
+.festival-option[data-festival="ultra"]{--ticket:#2354d3;--ticket-edge:#2354d3}
+.festival-option[data-festival="lollapalooza"]{--ticket:#cb282b;--ticket-edge:#cb282b}
+.festival-option[data-festival="bonnaroo"]{--ticket:#f6d83b;--ticket-edge:#f6d83b}
+.festival-option[data-festival="burning-man"]{--ticket:#bd3d13;--ticket-edge:#bd3d13}
+.festival-option[data-festival="woodstock-latest"]{--ticket:#16643a;--ticket-edge:#16643a}
+.festival-option[data-festival="donauinselfest"]{--ticket:#145fc2;--ticket-edge:#145fc2}
+.festival-option[data-festival="tomorrowland"]{--ticket:#643dc1;--ticket-edge:#643dc1}
+.festival-option[data-festival="rock-in-rio"]{--ticket:#16813b;--ticket-edge:#16813b}
+.festival-option[data-festival="sxsw"]{--ticket:#b92a35;--ticket-edge:#b92a35}
+.festival-option[data-festival="coachella"][data-festival],.festival-option[data-festival="stagecoach"][data-festival],.festival-option[data-festival="bonnaroo"][data-festival]{--ticket-ink:#151515;--ticket-detail:#242424;--ticket-rule:#14141440;--ticket-chip:#ffffff45;--ticket-lock:#202020;--ticket-lock-ink:#fff;--ticket-hover:#ffffff15}
+.festival-option[data-festival]:not([data-festival="coachella"]):not([data-festival="stagecoach"]):not([data-festival="bonnaroo"]){--ticket-ink:#fff;--ticket-detail:#fff;--ticket-rule:#ffffff50;--ticket-chip:#00000020;--ticket-lock:#0000003a;--ticket-lock-ink:#fff;--ticket-hover:#ffffff13}
+.festival-select{min-height:145px}
+.festival-select h2{font-size:1.48rem}.festival-select p{margin-bottom:11px}
+.festival-metrics{font-size:.87rem}
+.festival-arrow{background:transparent;border-color:var(--ticket-rule)}
+.history-card-action,.history-build{background:#fff;color:#141414;border-color:#fff}
+.history-card-action:hover,.history-build:hover{background:#eee;color:#141414}
+.estimate-details{background:#0000000d}
+.setup{padding:25px 28px}
+.setup h1{margin:0 0 15px}
+.setup>p{margin:0 0 14px;color:#5b5b5b}
+.setup form{gap:14px}
+.setup form>.primary{margin-top:1px}
+.setup-history{margin:0 0 13px;min-height:42px}
+.budget{background:#191919;color:#fff;border:1px solid #414141;box-shadow:none;border-radius:10px;padding:14px 19px}
+.budget .eyebrow{color:#c8c8c8}
+.budget strong{color:#fff;font-size:clamp(1.8rem,4vw,2.55rem)}
+.budget-right span,.budget-foot{color:#c8c8c8}
+.budget-right b{font-weight:800}
+.meter{background:#454545;height:7px;border-radius:99px}
+.meter i{background:#eee;border-radius:99px}
+.budget-over{background:#7f161c;border-color:#e55858;color:#fff}
+.budget-over .meter{background:#4b090d}.budget-over .meter i{background:#f7b4b5}
+.budget-over strong{color:#fff}
+.budget-warning{color:#fff}
+.workspace-title{color:#fff;margin-bottom:13px}
+.workspace-title .finish{min-height:44px}
+.booking.card{margin:13px 0;padding:14px 18px}
+.booking-top{margin-bottom:9px}
+.booking-top span,.booking-controls label{color:#666}
+.booking-top b,.selected-booking-time{color:#222!important}
+.booking-top h2{font-size:1.16rem}
+.search-field{border-color:#bcbcbc;color:#151515}
+.search-field>svg{color:#555}
+.search-field:focus-within{border-color:#333;box-shadow:0 0 0 2px #33333320}
+.search-results>button,.search-results>button:hover{background:#f2f2f2;color:#171717;border-color:#ccc}
+.search-results>button:hover{background:#e9e9e9}
+.search-results button>span,.search-results .avatar{color:#333}
+.search-results .avatar{background:#e8e8e8}
+.day-tabs button{background:#f0f0f0;color:#1a1a1a;border-color:#d0d0d0}
+.day-tabs button.selected{background:#161616;color:#fff;border-color:#161616}
+.day-tabs button.selected span{background:#ffffff29}.day-tabs button:not(.selected) span{background:#ddd}
+.timeline-card{margin-top:13px;overflow:hidden}
+.timeline-title{background:#fafafa;border-color:#ddd;color:#161616;gap:9px;flex-wrap:wrap;padding:12px 15px}
+.timeline-title p{color:#666;margin:2px 0 0}
+.stage-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.timeline-title button.secondary{background:#fff;color:#1b1b1b;border-color:#c8c8c8;box-shadow:none;padding:7px 10px;min-height:39px;font-size:.82rem}
+.timeline-title button.secondary:not(:disabled):hover{background:#e9e9e9}
+.remove-stage{color:#333!important}
+.timeline-scroll{background:#fff;scrollbar-color:#8a8a8a #efefef}
+.stage-label,.time-axis,.hour-label{background:#ededed;color:#191919;border-color:#c7c7c7}
+.stage-label.stage-selected{background:#191919;color:white}
+.stage-label.stage-selected svg{color:#fff}
+.stage-count,.stage-label.axis-label{color:#666}
+.axis-track{border-color:#ddd}.stage-track{background-color:#fff;background-image:linear-gradient(to bottom,#d5d5d5 1px,transparent 1px),linear-gradient(to bottom,#eeeeee 1px,transparent 1px);border-color:#d0d0d0}
+.stage-selected-track{background-color:#fafafa}
+.timeline-act{color:#151515;border-color:#00000033;box-shadow:0 1px 0 #00000022}
+.timeline-act.special{border-color:#9b7400;color:#141414}
+.dragging-act{outline-color:#2459e0}
+.legend,.hint,.schedule-heading p,.poster-stats,.poster-stats b{color:#d4d4d4}
+.lineup-manager{margin:11px 0;padding:11px 15px}
+.lineup-manager summary:after,.lineup-manager summary span{color:#444}
+.lineup-manager-search{background:#fafafa;border-color:#c6c6c6;color:#444}
+.lineup-manager-row{border-color:#ddd}
+.lineup-manager-row small{color:#5c5c5c}
+.history-hero{box-shadow:none}
+.history-hero:hover{transform:none;box-shadow:none}
+.history-hero h1{margin-top:0}
+.history-context{color:#444}
+.history-context summary{cursor:pointer;font-size:.82rem;font-weight:750;color:#333}
+.history-context p{margin-top:8px}
+.history-sources a{color:#333}
+.history-controls{padding:12px}
+.history-controls label,.history-stage-filter select{color:#222}
+.history-search{background:#f3f3f3;border-color:#c8c8c8;color:#555}
+.history-search:focus-within{outline-color:#555}
+.history-day-tabs button{background:#efefef;color:#222;border-color:#c9c9c9}
+.history-day-tabs button.selected{background:#161616;color:#fff;border-color:#161616}
+.history-day-tabs button span{background:#ddd}
+.history-day-tabs button.selected span{background:#ffffff35}
+.history-summary span,.history-date{color:#c8c8c8}
+.history-stage{box-shadow:none;border-radius:9px}
+.history-stage header{background:#2354d3}
+.history-stage[data-color="1"] header{background:#16813b}
+.history-stage[data-color="2"] header{background:#cb282b}
+.history-stage[data-color="3"] header{background:#643dc1}
+.history-stage[data-color="4"] header{background:#ef7425;color:#171717}
+.history-stage[data-color="5"] header{background:#f6d83b;color:#171717}
+.history-stage li{border-color:#e0e0e0}
+.history-stage li span{color:#5c5c5c}
+.poster-finish-header{color:#fff}
+.festival-poster-preview{border-color:#444;box-shadow:none;background:#222}
+.poster-export h1{color:white}
+.poster-day-head{background:#eee;color:#111;border-color:#333}
+.poster-day-head::before{background:#111}
+.poster-day-head h3,.poster-day-cost{color:#222}
+.poster-day-head p,.poster-day-cost small{color:#666}
+.poster-act{background:#fff;border-color:#ddd}
+.poster-time,.poster-stage,.poster-listeners,.poster-artist-meta{color:#555}
+.poster-stage{background:#eee;border-color:#ddd}
+.view-switch{background:#191919;border-color:#444}.view-switch button{color:#ddd}.view-switch .selected{color:#111;background:#fff}
+.share-details,.share-details summary{color:#ccc}
+.edit-dialog{background:white;color:#111}
+.edit-actions .remove-act{color:#a51d22}
+.notice{background:#e9efe9;color:#255831;border-color:#b6d2ba}
+.error{background:#fff0ee;color:#a21c25;border-color:#f1b0aa}
+@media(max-width:680px){
+ .topbar{background:#080808;border-radius:0;padding-top:12px;padding-bottom:12px}
+ .wordmark{padding:7px 8px;gap:6px}.wordmark small{font-size:7px;letter-spacing:.04em}
+ .mark{width:30px;height:30px}.mark svg{width:26px;height:26px}
+ .mode-choices{gap:12px}
+ .mode-choice{padding:19px 17px;min-height:112px;flex-direction:column;align-items:flex-start;justify-content:center;box-shadow:none}
+ .mode-choice strong{font-size:1.53rem}.mode-choice span{gap:6px}
+ .mode-choice small{font-size:.87rem}
+ .festival-select{min-height:0}
+ .setup{padding:20px 16px}
+ .booking.card{padding:12px}
+ .budget{padding:12px}
+ .budget strong{font-size:1.7rem}
+ .timeline-title{padding:10px;align-items:center}
+ .timeline-title h2{font-size:1.13rem}
+ .stage-actions{gap:5px;max-width:100%}
+ .timeline-title button.secondary{padding:7px 9px;font-size:.75rem}
+ .lineup-manager{padding:10px 12px}
+}
