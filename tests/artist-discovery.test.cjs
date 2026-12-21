@@ -46,7 +46,7 @@ const picked=rock[0];
 assert(!randomPool({...opts,booked:new Set([keyOf(picked.name)])}).some(a=>a.name===picked.name));
 assert(!randomPool({...opts,recentFailure:a=>a.name===picked.name}).slice(0,8).some(a=>a.name===picked.name));
 console.log('Discovery tests passed:',anchors.length,'dated 1970s artists;',chosen.size,'different first picks in 100 runs; era, genre, duplicate and cooldown checks passed.');
-const {catalogOrigin}=require('../app/artist-catalog.ts');
+const {catalogOrigin,DISCOVERY_CATALOG,countryCandidateCount,countriesNeedingDiscovery}=require('../app/artist-catalog.ts');
 const {validGeography,validGeoEvidence,geographyMatches,canBookGeography,geographyLabel}=require('../app/geography.ts');
 for(const a of CATALOG)assert(validGeoEvidence(catalogOrigin(a)),a.name);
 for(const [name,geo] of [['Queen','GB'],['The Beatles','europe'],['Bad Bunny','latin-america'],['BTS','east-asia'],['Rihanna','caribbean'],['AC/DC','AU'],['Dua Lipa','AL'],['Tyla','ZA'],['Björk','IS'],['Atif Aslam','PK']]){
@@ -61,8 +61,9 @@ assert(!canBookGeography({manual:true,geoEvidence:catalogOrigin(catalogArtist('Q
 assert(!canBookGeography({},'GB'));
 assert(canBookGeography({special:true},'GB'));
 assert(canBookGeography({geoEvidence:catalogOrigin(catalogArtist('Queen'))},'GB'));
+const discoveryMatches=(a,g)=>geographyMatches(catalogOrigin(a),g)||!!a.originHint?.some(c=>geographyMatches({countries:[c],source:'ConcertLe catalog'},g));
 for(const geo of ['GB','europe','latin-america','JP','KR','africa','ZA']){
-  assert(randomPool({...opts,era:undefined,geo}).slice(0,8).every(a=>geographyMatches(catalogOrigin(a),geo)),geo);
+  assert(randomPool({...opts,era:undefined,geo}).slice(0,8).every(a=>discoveryMatches(a,geo)),geo);
 }
 const britishRock=randomPool({...opts,geo:'GB',genre:'Rock'}).slice(0,8);
 assert(britishRock.length===8&&britishRock.every(a=>geographyMatches(catalogOrigin(a),'GB')&&a.genres.includes('Rock')&&datedActivity(a,era)));
@@ -84,6 +85,34 @@ assert(geographyMatches(catalogOrigin(catalogArtist('AC/DC')),['oceania','latin-
 assert(!geographyMatches(catalogOrigin(catalogArtist('Taylor Swift')),['oceania','latin-america']));
 const combinedPool=randomPool({...opts,era:undefined,geo:ukIreland});
 assert(combinedPool.some(a=>a.name==='Queen')&&combinedPool.some(a=>a.name==='U2'));
-assert(combinedPool.every(a=>geographyMatches(catalogOrigin(a),ukIreland)));
+assert(combinedPool.every(a=>discoveryMatches(a,ukIreland)));
 assert(randomPool({...opts,geo:ukIreland,genre:'Rock'}).slice(0,8).every(a=>geographyMatches(catalogOrigin(a),ukIreland)&&datedActivity(a,era)&&a.genres.includes('Rock')));
 console.log('Multiple geography tests passed: country union, mixed regions, existing links, combined genre and era rules.');
+
+const {normalizeGenres,selectedGenres,matchesGenre,canBookGenre}=require('../app/genres.ts');
+assert.deepEqual(normalizeGenres('Rock'),['Rock']);
+assert.deepEqual(normalizeGenres(['Rock','Jazz','Rock']),['Rock','Jazz']);
+assert.equal(normalizeGenres([]),undefined);
+assert.equal(normalizeGenres(['Rock','not-a-genre']),undefined);
+assert.deepEqual(selectedGenres({genre:'Country'}),['Country']);
+assert.deepEqual(selectedGenres({genre:'',genres:['Rock','Jazz']}),['Rock','Jazz']);
+assert(canBookGenre({genres:['classic rock']},['Rock','Jazz']));
+assert(canBookGenre({genres:['bebop jazz']},['Rock','Jazz']));
+assert(!canBookGenre({genres:['country']},['Rock','Jazz']));
+assert(!canBookGenre({genres:['Rock'],manual:true},['Rock','Jazz']));
+assert(canBookGenre({genres:[],special:true},['Rock','Jazz']));
+assert(canBookGenre({genres:['Metal']},['Rock'],'monsters-of-rock'));
+const multiRockJazz=randomPool({...opts,genre:['Rock','Jazz']}).slice(0,8);
+assert(multiRockJazz.every(a=>matchesGenre(a.genres,['Rock','Jazz'])&&datedActivity(a,era)));
+const {COUNTRIES}=require('../app/geography.ts');
+const coverage=COUNTRIES.filter(c=>countryCandidateCount(c.code)>=5);
+assert(coverage.length>=200);
+assert(DISCOVERY_CATALOG.length>1500);
+assert(DISCOVERY_CATALOG.every(a=>!catalogOrigin(a)&&a.originHint.length>0));
+assert(countriesNeedingDiscovery(['DJ'],new Set()).includes('DJ'));
+assert(countryCandidateCount('DJ')>=5);
+assert(randomPool({...opts,geo:['DJ'],era:undefined}).every(a=>discoveryMatches(a,['DJ'])));
+const hint=randomPool({...opts,geo:['DJ'],era:undefined})[0];
+assert(!canBookGeography({geoEvidence:catalogOrigin(hint)},['DJ']));
+assert(randomPool({...opts,geo:['DJ'],era:undefined,additional:[{name:'Verified test candidate',id:'0123456789012345678901',genres:['Pop'],eras:[],geoEvidence:{countries:['DJ'],source:'Wikidata'}}]}).some(a=>a.id==='0123456789012345678901'));
+console.log('Multi-genre and discovery tests passed:',DISCOVERY_CATALOG.length,'source-indexed extra candidates;',coverage.length,'of',COUNTRIES.length,'countries/territories have five or more local candidates. Verified origin still required.');
