@@ -430,12 +430,12 @@ input::placeholder,textarea::placeholder{color:#bed0b8}
 }
 .festival-option[data-festival="coachella"]{--ticket:#efc39b;--ticket-ink:#38271e;--ticket-detail:#654331;--ticket-edge:#d77f58;--ticket-chip:#fbe4c4;--ticket-rule:#55331d35}
 .festival-option[data-festival="glastonbury"]{--ticket:#55744b;--ticket-ink:#fffbea;--ticket-detail:#eef2d9;--ticket-edge:#c7dca0;--ticket-chip:#36553a;--ticket-rule:#f4f8df40;--ticket-hover:#ffffff12}
-.festival-option[data-festival="stagecoach"]{--ticket:#b16b44;--ticket-ink:#fff8e7;--ticket-detail:#fff0d8;--ticket-edge:#eac08a;--ticket-chip:#75452e;--ticket-rule:#fff2d34a;--ticket-lock:#63412d}
+.festival-option[data-festival="stagecoach"]{--ticket:#975333;--ticket-ink:#fff8e7;--ticket-detail:#fff0d8;--ticket-edge:#eac08a;--ticket-chip:#75452e;--ticket-rule:#fff2d34a;--ticket-lock:#63412d}
 .festival-option[data-festival="ultra"]{--ticket:#264f83;--ticket-ink:#f7faff;--ticket-detail:#d9edff;--ticket-edge:#88c7ef;--ticket-chip:#183b64;--ticket-rule:#e1efff40;--ticket-lock:#153354;--ticket-lock-ink:#e7f7ff}
 .festival-option[data-festival="lollapalooza"]{--ticket:#d9a6c7;--ticket-ink:#42283d;--ticket-detail:#57394e;--ticket-edge:#a1568d;--ticket-chip:#f2d6ea;--ticket-rule:#43213d38}
 .festival-option[data-festival="bonnaroo"]{--ticket:#e8d06e;--ticket-ink:#383316;--ticket-detail:#554b25;--ticket-edge:#a98d35;--ticket-chip:#f6e8aa;--ticket-rule:#51440e35}
 .festival-option[data-festival="burning-man"]{--ticket:#8d493d;--ticket-ink:#fff6e6;--ticket-detail:#ffe0c6;--ticket-edge:#e09a76;--ticket-chip:#6b352b;--ticket-rule:#fae9d640}
-.festival-option[data-festival="woodstock-latest"]{--ticket:#557c87;--ticket-ink:#fffbed;--ticket-detail:#ecf4ef;--ticket-edge:#add2c9;--ticket-chip:#345965;--ticket-rule:#e4f4f142}
+.festival-option[data-festival="woodstock-latest"]{--ticket:#3f6573;--ticket-ink:#fffbed;--ticket-detail:#ecf4ef;--ticket-edge:#add2c9;--ticket-chip:#345965;--ticket-rule:#e4f4f142}
 .festival-option[data-festival="donauinselfest"]{--ticket:#abd6d1;--ticket-ink:#173e3b;--ticket-detail:#345955;--ticket-edge:#5baaa4;--ticket-chip:#d8eae5;--ticket-rule:#234d4a40}
 .festival-option[data-festival="tomorrowland"]{--ticket:#634c8e;--ticket-ink:#fff8ff;--ticket-detail:#f1e2ff;--ticket-edge:#d2aee8;--ticket-chip:#49316e;--ticket-rule:#f7e8ff40;--ticket-lock:#3c2860;--ticket-lock-ink:#fff2ff}
 .festival-option[data-festival="rock-in-rio"]{--ticket:#26775d;--ticket-ink:#fffce2;--ticket-detail:#e9f4d4;--ticket-edge:#e1d67e;--ticket-chip:#18543f;--ticket-rule:#eaf6dc42}
@@ -463,3 +463,5 @@ input::placeholder,textarea::placeholder{color:#bed0b8}
  .festival-metrics{padding-top:8px;font-size:.86rem}
  .estimate-details{padding:8px 14px}
 }
+
+.festival-option:is([data-festival="glastonbury"],[data-festival="stagecoach"],[data-festival="ultra"],[data-festival="burning-man"],[data-festival="woodstock-latest"],[data-festival="tomorrowland"],[data-festival="rock-in-rio"]){--ticket-hover:#0000000c}
