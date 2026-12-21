@@ -4,14 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, CalendarDays, Clock3, ExternalLink, Search, Layers, X, Music2 } from "lucide-react";
 import type { FestivalPreset } from "./festivals";
 
-type ArchivedAct = [name: string, time: string];
-type ArchivedStage = { name: string; acts: ArchivedAct[] };
-type ArchivedDay = { label: string; stages: ArchivedStage[] };
-type Archive = { edition: number; coverage: string; note: string; sources: { name:string; url:string }[]; days: ArchivedDay[] };
+import type { Archive } from "./history-import";
+type ArchivedDay=Archive["days"][number];
 const normalized = (value:string) => value.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase();
 const total = (day:ArchivedDay) => day.stages.reduce((sum,stage)=>sum+stage.acts.length,0);
 
-export function FestivalHistory({preset,onBack,onBuild}:{preset:FestivalPreset;onBack:()=>void;onBuild:()=>void}) {
+export function FestivalHistory({preset,onBack,onBuild,onPreload,preloading,errorMessage}:{preset:FestivalPreset;onBack:()=>void;onBuild:()=>void;onPreload:()=>void;preloading:boolean;errorMessage:string}) {
   const [archive,setArchive]=useState<Archive|null>(null);
   const [error,setError]=useState(false);
   const [attempt,setAttempt]=useState(0);
@@ -46,13 +44,14 @@ export function FestivalHistory({preset,onBack,onBuild}:{preset:FestivalPreset;o
         <p>{preset.location} · {preset.dayNames.length} festival days</p>
         {archive&&<div className="history-facts"><span><Music2 size={16}/> {count.toLocaleString()} programme entries</span><span>{archive.coverage}</span></div>}
       </div>
-      <button className="history-build" onClick={onBuild}>Build your version <ArrowRight size={19}/></button>
+      <div className="history-hero-actions"><button className="history-build" disabled={!archive||preloading} onClick={onPreload}>{preloading?"Preloading…":"Preload & edit lineup"} <ArrowRight size={19}/></button><button className="history-start-empty" disabled={preloading} onClick={onBuild}>Build from scratch <ArrowRight size={16}/></button></div>
     </div>
+    {errorMessage&&<div className="error" role="alert">{errorMessage}</div>}
     {!archive&&!error&&<div className="card history-loading" role="status">Loading the historical lineup…</div>}
     {error&&<div className="card history-loading" role="alert"><p>The archived lineup couldn’t be loaded.</p><button className="primary" onClick={()=>setAttempt(n=>n+1)}>Try again</button></div>}
     {archive&&<>
       <div className="history-context card">
-        <p>{archive.note} This is a reference view of published records, not an editable concert. Your fantasy budget and draft stay unchanged.</p>
+        <p>{archive.note} Browse the original schedule here, or preload it into an editable festival. The preset budget stays fixed; some listener costs and missing times are estimated.</p>
         <div className="history-sources">{archive.sources.map(s=><a key={s.url} href={s.url} target="_blank" rel="noreferrer">{s.name}<ExternalLink size={13}/></a>)}</div>
       </div>
       <div className="history-controls card">
@@ -70,7 +69,7 @@ export function FestivalHistory({preset,onBack,onBuild}:{preset:FestivalPreset;o
           <ul>{s.acts.map(([n,t],j)=><li key={j}><strong>{n}</strong>{t&&<span><Clock3 size={13}/>{t}</span>}</li>)}</ul>
         </article>)}</div>
       </div>)}
-      <div className="history-bottom"><button className="primary" onClick={onBuild}>Build your version <ArrowRight size={18}/></button></div>
+      <div className="history-bottom"><button className="primary" disabled={preloading} onClick={onPreload}>{preloading?"Preloading…":"Preload & edit lineup"} <ArrowRight size={18}/></button><button className="secondary" disabled={preloading} onClick={onBuild}>Build from scratch</button></div>
     </>}
   </section>
 }
