@@ -5,8 +5,8 @@ export type PosterAct = {name:string;listeners:number;day:number;special?:boolea
 export type PosterPlan = {name:string;days:number;acts:PosterAct[];stages:number[];preset?:string};
 
 const W=960, M=64, INNER=W-M*2;
-const ink="#202b49", paper="#fff4dc", orange="#f2a778", blue="#304cb0";
-const accents=["#e9b972","#c1d5c1","#e7a6c3","#a9b8e9","#efb18e","#b8d7d6","#e8d78c","#d1bde7"];
+const ink="#192553", paper="#fff8e9", orange="#efad3c", blue="#263a8e";
+const accents=["#f6bc50","#78d4cb","#f2a0c5","#a2b7f8","#f6a16f","#75d5e4","#f5d95b","#c2a3f8"];
 const family='"Nunito Variable", "Nunito Sans Variable", Arial, sans-serif';
 type Paint=(ctx:CanvasRenderingContext2D)=>void;
 const font=(size:number,weight:number)=>`${weight} ${size}px ${family}`;
