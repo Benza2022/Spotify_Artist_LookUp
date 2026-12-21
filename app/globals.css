@@ -610,8 +610,8 @@ footer{color:#64677b;border-color:#d2cabe}
 .poster-rule-summary .tags{margin-bottom:12px}
 .poster-rule-summary .budget{margin:0}
 .poster-link-actions,.festival-poster-sidebar .challenge-actions{margin:0}
-.poster-link-actions>button,.festival-poster-sidebar .challenge-actions>button{flex:1}
-.poster-link-actions .share-details{width:100%}
+.poster-link-actions>button,.festival-poster-sidebar .challenge-actions>button{flex:1;align-self:stretch}
+.poster-link-actions .share-details{width:100%;flex:0 0 100%;min-width:0;grid-column:1/-1}
 .festival-poster-sidebar .challenge-actions{border-top:1px solid var(--line);padding-top:14px}
 @media(max-width:680px){
  .poster-finish-header{padding-bottom:12px}
