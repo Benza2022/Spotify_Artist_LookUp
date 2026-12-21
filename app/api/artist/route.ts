@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 const BASE = "https://apiv2.streamclout.io/api/v1";
 const MB_BASE = "https://musicbrainz.org/ws/2";
 const MB_HEADERS = {
-  "User-Agent": "SpotifyArtistLookup/1.0 (https://github.com/Benza2022/Spotify_Artist_LookUp)",
+  "User-Agent": "ConcertLe/2.0 (https://spotify-artist-look-up.vercel.app/)",
   Accept: "application/json",
 };
 
@@ -69,8 +69,9 @@ export async function GET(request: NextRequest) {
       : [];
     const genres = suppliedGenres.length ? suppliedGenres : await musicBrainzGenres(id);
     const genre_source = genres.length ? (suppliedGenres.length ? "StreamClout" : "MusicBrainz") : undefined;
-    return NextResponse.json({ ...data, genres, genre_source });
+    return NextResponse.json({ ...data, genres, genre_source }, {headers:{"Cache-Control":genres.length?"public, max-age=60, s-maxage=300, stale-while-revalidate=60":"no-store"}});
   } catch {
     return NextResponse.json({ error: "Could not reach StreamClout. Please try again." }, { status: 502 });
   }
 }
+

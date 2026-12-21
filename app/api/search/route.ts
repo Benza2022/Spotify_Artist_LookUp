@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
     });
     const data = await upstream.json();
     if (!upstream.ok) return NextResponse.json({ error: data?.detail || data?.error || `StreamClout returned ${upstream.status}.` }, { status: upstream.status });
-    return NextResponse.json({ artists: Array.isArray(data.artists) ? data.artists : [] });
+    return NextResponse.json({ artists: Array.isArray(data.artists) ? data.artists : [] }, {headers:{"Cache-Control":"public, max-age=60, s-maxage=300, stale-while-revalidate=60"}});
   } catch {
     return NextResponse.json({ error: "Could not reach StreamClout. Please try again." }, { status: 502 });
   }

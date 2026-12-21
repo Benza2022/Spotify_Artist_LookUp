@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import {Download, Share2, Image as ImageIcon} from "lucide-react";
-import {drawFestivalPoster,posterFilename} from "./poster-art";
+import {drawFestivalPoster,posterFilename,loadPosterFonts} from "./poster-art";
 import type {PosterPlan} from "./poster-art";
 
 export function FestivalPoster({plan,genre,dayNames,link,children}:{plan:PosterPlan;genre:string;dayNames:string[];link:string;children:React.ReactNode}){
@@ -15,7 +15,7 @@ export function FestivalPoster({plan,genre,dayNames,link,children}:{plan:PosterP
     async function render(){
       try{
         // Wait for the site's self-hosted font so preview and export match.
-        try{await document.fonts.load('900 60px "Nunito Variable"');await document.fonts.ready}catch{}
+        await loadPosterFonts(genre);
         if(!active)return;
         const canvas=document.createElement("canvas");
         drawFestivalPoster(canvas,plan,JSON.parse(dayKey),genre);

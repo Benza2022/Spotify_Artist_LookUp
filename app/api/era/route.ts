@@ -51,7 +51,7 @@ async function musicbrainz(id:string,era:Era,knownId?:string,boundary?:Era):Prom
   }
   if(!mbid||!/^[\da-f-]{36}$/i.test(mbid))return;
   // Check artist identity and group life span (not the birth of a soloist).
-  const artist=await mb("artist/"+mbid+"?fmt=json");
+  const artist=await mb("artist/"+mbid+"?inc=genres&fmt=json");
   if(!artist)return;
   const start=Number(artist["life-span"]?.begin?.slice(0,4)),end=Number(artist["life-span"]?.end?.slice(0,4));
   if(artist.type==="Group"&&Number.isInteger(start)&&start>=1900&&start<=CURRENT_YEAR){
@@ -69,6 +69,7 @@ async function musicbrainz(id:string,era:Era,knownId?:string,boundary?:Era):Prom
   const years:number[]=(releases?.["release-groups"]??[]).map((r:any)=>Number(r["first-release-date"]?.slice(0,4))).filter((y:number)=>Number.isInteger(y)&&y>=era.from&&y<=era.to&&(!boundary||y>=boundary.from&&y<=boundary.to)&&(!Number.isInteger(end)||y<=end));
   if(years.length)return {from:Math.min(...years),to:Math.max(...years),source:"MusicBrainz",note:"Dated releases"};
 }
+const verifiedHeaders={headers:{"Cache-Control":"public, max-age=3600, s-maxage=86400, stale-while-revalidate=3600"}};
 export async function GET(req:NextRequest){
   const id=req.nextUrl.searchParams.get("id")??"",era={from:Number(req.nextUrl.searchParams.get("from")),to:Number(req.nextUrl.searchParams.get("to"))};
   if(!/^[A-Za-z0-9]{22}$/.test(id)||!validEra(era))return NextResponse.json({error:"Invalid era request."},{status:400});
@@ -76,9 +77,9 @@ export async function GET(req:NextRequest){
   try{wd=await wikidata(id)}catch{}
   if(wd.evidence&&(!wd.evidence.note?.includes("lifetime")||(era.from===1&&era.to===1899))){
     const eligible=overlapsEra(wd.evidence,era);
-    return NextResponse.json({eligible,evidence:wd.evidence});
+    return NextResponse.json({eligible,evidence:wd.evidence},verifiedHeaders);
   }
-  if(wd.boundary&&!overlapsEra(wd.boundary,era))return NextResponse.json({eligible:false,reason:"outside"});
-  try{const evidence=await musicbrainz(id,era,wd.mbid,wd.boundary);if(evidence)return NextResponse.json({eligible:true,evidence})}catch{}
+  if(wd.boundary&&!overlapsEra(wd.boundary,era))return NextResponse.json({eligible:false,reason:"outside"},verifiedHeaders);
+  try{const evidence=await musicbrainz(id,era,wd.mbid,wd.boundary);if(evidence)return NextResponse.json({eligible:true,evidence},verifiedHeaders)}catch{}
   return NextResponse.json({eligible:false,reason:"unverified"});
 }

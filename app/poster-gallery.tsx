@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useRef} from "react";
 import {ArrowLeft} from "lucide-react";
-import {drawFestivalPoster} from "./poster-art";
+import {drawFestivalPoster,loadPosterFonts} from "./poster-art";
 const styles=[["Pop","Pop"],["Rock / Metal","Rock"],["Electronic","Electronic"],["Hip Hop","Hip Hop"],["Country / Folk","Country"],["Soul / Jazz","R&B / Soul"],["Indie / Alternative","Indie"],["Latin / World","World"],["Classical","Classical"]];
 const sample={name:"Dreamfest!",days:1,stages:[2],acts:[
   {name:"The Daybreaks",day:0,listeners:60_000_000},
@@ -13,7 +13,7 @@ const sample={name:"Dreamfest!",days:1,stages:[2],acts:[
 ]};
 function Preview({name,genre}:{name:string;genre:string}){
   const ref=useRef<HTMLCanvasElement>(null);
-  useEffect(()=>{let active=true;async function render(){try{await document.fonts.load('900 60px "Nunito Variable"');await document.fonts.ready}catch{}if(active&&ref.current)drawFestivalPoster(ref.current,sample,["Saturday"],genre)}void render();return()=>{active=false}},[genre]);
+  useEffect(()=>{let active=true;async function render(){await loadPosterFonts(genre);if(active&&ref.current)drawFestivalPoster(ref.current,sample,["Saturday"],genre)}void render();return()=>{active=false}},[genre]);
   return <article className="gallery-card"><h2>{name}</h2><canvas ref={ref} width={960} height={1060} role="img" aria-label={name+" sample festival poster"}/></article>
 }
 export function PosterGallery({onBack}:{onBack:()=>void}){return <section className="poster-gallery">

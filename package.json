@@ -13,7 +13,16 @@
     "react-dom": "^19.0.0",
     "lucide-react": "^0.468.0",
     "@fontsource-variable/nunito": "^5.0.0",
-    "@fontsource-variable/nunito-sans": "^5.0.0"
+    "@fontsource-variable/nunito-sans": "^5.0.0",
+    "@fontsource/monoton": "^5.0.0",
+    "@fontsource/bebas-neue": "^5.0.0",
+    "@fontsource/orbitron": "^5.0.0",
+    "@fontsource/archivo-black": "^5.0.0",
+    "@fontsource/rye": "^5.0.0",
+    "@fontsource/playfair-display": "^5.0.0",
+    "@fontsource/fraunces": "^5.0.0",
+    "@fontsource/oswald": "^5.0.0",
+    "@fontsource/cinzel": "^5.0.0"
   },
   "devDependencies": {
     "typescript": "^5.7.0",
