@@ -1134,3 +1134,15 @@ button.primary:not(:disabled):hover,.card button.primary:not(:disabled):hover,.s
 .search-field:focus-within{border-color:#477b5a;box-shadow:0 0 0 2px #477b5a26}
 
 .budget-over .meter i{background:#ffad84}
+
+/* Make the two decisions the visual focus of the homepage. */
+@media(min-width:761px){
+  .simple-landing{max-width:1280px;padding-top:clamp(18px,5vh,65px)}
+  .mode-choices{max-width:none;gap:clamp(18px,2.4vw,32px)}
+  .mode-choice{min-height:clamp(300px,43vh,460px);padding:clamp(28px,4vw,60px)}
+  .mode-choice strong{font-size:clamp(2.3rem,4.2vw,3.65rem);line-height:1.08;letter-spacing:-.045em}
+  .mode-choice small{font-size:clamp(1.03rem,1.5vw,1.2rem);max-width:390px}
+}
+@media(max-width:760px){
+  .mode-choice{min-height:clamp(132px,22vh,190px)}
+}

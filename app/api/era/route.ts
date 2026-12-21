@@ -24,7 +24,7 @@ async function wikidata(id:string):Promise<{evidence?:EraEvidence;boundary?:Era;
   const born=earliest("born"),died=latest("died"),formed=earliest("formed"),dissolved=latest("dissolved");
   // A human's birth date alone does not indicate a performing career.
   const from=earliest("start")??formed,to=Math.min(latest("end")??dissolved??CURRENT_YEAR,died??CURRENT_YEAR);
-  const boundary={from:born??formed??1,to:died??dissolved??CURRENT_YEAR};
+  const boundary={from:born??formed??1,to:died??CURRENT_YEAR};
   const mbid=rows.find(r=>r.mbid?.value)?.mbid?.value;
   if(from!==undefined&&from<=to&&from>=boundary.from)return {evidence:{from,to,source:"Wikidata"},boundary,mbid};
   // For the single pre-1900 bucket, an exact Spotify-linked historical
@@ -55,18 +55,20 @@ async function musicbrainz(id:string,era:Era,knownId?:string,boundary?:Era):Prom
   if(!artist)return;
   const start=Number(artist["life-span"]?.begin?.slice(0,4)),end=Number(artist["life-span"]?.end?.slice(0,4));
   if(artist.type==="Group"&&Number.isInteger(start)&&start>=1900&&start<=CURRENT_YEAR){
-    const e={from:start,to:Number.isInteger(end)&&end>=start&&end<=CURRENT_YEAR?end:CURRENT_YEAR,source:"MusicBrainz" as const};
-    if(overlapsEra(e,era))return e;
-    return;
+    const knownEnd=Number.isInteger(end)&&end>=start&&end<=CURRENT_YEAR;
+    if(knownEnd||artist["life-span"]?.ended!==true){
+      const e={from:start,to:knownEnd?end:CURRENT_YEAR,source:"MusicBrainz" as const};
+      if(overlapsEra(e,era))return e;
+    }
   }
-  if((artist.type==="Person"&&start>era.to)||(Number.isInteger(end)&&end<era.from))return;
+  if((artist.type==="Person"||artist.type==="Group")&&start>era.to||artist.type==="Person"&&Number.isInteger(end)&&end<era.from)return;
   if(era.from===1&&era.to===1899&&artist.type==="Person"&&start>0&&end>=start&&end<1900)return {from:start,to:end,source:"MusicBrainz",note:"Historical artist lifetime"};
   // Original studio albums/singles/EPs released inside the chosen interval
   // provide evidence when career data is missing. Exclude compilations.
   if(era.to<1900)return;
   const q=`arid:${mbid} AND firstreleasedate:[${Math.max(1900,era.from)}-01-01 TO ${era.to}-12-31] AND (primarytype:album OR primarytype:single OR primarytype:ep) AND NOT secondarytype:compilation`;
   const releases=await mb("release-group?query="+encodeURIComponent(q)+"&limit=25&fmt=json");
-  const years:number[]=(releases?.["release-groups"]??[]).map((r:any)=>Number(r["first-release-date"]?.slice(0,4))).filter((y:number)=>Number.isInteger(y)&&y>=era.from&&y<=era.to&&(!boundary||y>=boundary.from&&y<=boundary.to)&&(!Number.isInteger(end)||y<=end));
+  const years:number[]=(releases?.["release-groups"]??[]).map((r:any)=>Number(r["first-release-date"]?.slice(0,4))).filter((y:number)=>Number.isInteger(y)&&y>=era.from&&y<=era.to&&(!boundary||y>=boundary.from&&y<=boundary.to)&&(artist.type!=="Person"||!Number.isInteger(end)||y<=end));
   if(years.length)return {from:Math.min(...years),to:Math.max(...years),source:"MusicBrainz",note:"Dated releases"};
 }
 const verifiedHeaders={headers:{"Cache-Control":"public, max-age=3600, s-maxage=86400, stale-while-revalidate=3600"}};
@@ -75,11 +77,13 @@ export async function GET(req:NextRequest){
   if(!/^[A-Za-z0-9]{22}$/.test(id)||!validEra(era))return NextResponse.json({error:"Invalid era request."},{status:400});
   let wd:Awaited<ReturnType<typeof wikidata>>={};
   try{wd=await wikidata(id)}catch{}
-  if(wd.evidence&&(!wd.evidence.note?.includes("lifetime")||(era.from===1&&era.to===1899))){
-    const eligible=overlapsEra(wd.evidence,era);
-    return NextResponse.json({eligible,evidence:wd.evidence},verifiedHeaders);
-  }
+  const career=wd.evidence&&(!wd.evidence.note?.includes("lifetime")||(era.from===1&&era.to===1899))?wd.evidence:undefined;
+  if(career&&overlapsEra(career,era))return NextResponse.json({eligible:true,evidence:career},verifiedHeaders);
+  // An incomplete start/end statement is not definitive evidence against
+  // activity in a different decade. Try the dated discography before rejecting.
+
   if(wd.boundary&&!overlapsEra(wd.boundary,era))return NextResponse.json({eligible:false,reason:"outside"},verifiedHeaders);
   try{const evidence=await musicbrainz(id,era,wd.mbid,wd.boundary);if(evidence)return NextResponse.json({eligible:true,evidence},verifiedHeaders)}catch{}
+  // Do not cache a negative result based only on missing/partial career data.
   return NextResponse.json({eligible:false,reason:"unverified"});
 }

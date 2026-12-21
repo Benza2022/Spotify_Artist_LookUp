@@ -5,7 +5,7 @@ import type { FormEvent, PointerEvent as ReactPointerEvent } from "react";
 import { ArrowRight, ArrowLeft, ArrowDown, ArrowUp, Search, X, Plus, Music2, Headphones, ChevronDown, Home, Check, Share2, Copy, CalendarDays, Lock, GripHorizontal, Clock3, ListMusic, ExternalLink, CircleAlert, Sparkles, Minus, Layers, Trash2, Shuffle } from "lucide-react";
 
 import { FestivalPoster } from "./festival-poster";
-import { CATALOG, instantMatches } from "./artist-catalog";
+import { catalogArtist, datedActivity, instantMatches, keyOf, randomPool } from "./artist-catalog";
 import type { CatalogArtist } from "./artist-catalog";
 import { EraPicker } from "./era-picker";
 import { eraLabel, validEra, validEvidence, overlapsEra } from "./era";
@@ -44,6 +44,7 @@ function memoFetch<T>(cache:Map<string,CacheEntry<T>>,key:string,ttl:number,load
 }
 const artistCache=new Map<string,CacheEntry<any>>();
 const eraCache=new Map<string,CacheEntry<any>>();
+const randomMisses=new Map<string,number>();
 async function getArtist(id:string){
   return memoFetch(artistCache,id,5*60_000,async()=>{
     const response=await fetch("/api/artist?id="+encodeURIComponent(id)),data=await response.json();
@@ -103,7 +104,7 @@ function categories(genres:string[]) {
     const patterns:[string,RegExp][]=[
       ["Hip Hop",/\b(hip hop|hiphop|rap|trap|drill|boom bap|grime)\b/],
       ["R&B / Soul",/\b(r b|rnb|rhythm and blues|soul|motown|funk|neo soul)\b/],
-      ["Electronic",/\b(electronic|electronica|edm|house|techno|trance|dubstep|drum and bass|ambient|electro|uk garage|dance pop|dance music|dnb)\b/],
+      ["Electronic",/\b(electronic|electronica|edm|house|techno|trance|dubstep|drum and bass|ambient|electro|uk garage|dance music|dnb)\b/],
       ["Indie",/\b(indie|bedroom pop)\b/],["Alternative",/\b(alternative|alt rock|alt pop|grunge|shoegaze)\b/],
       ["Metal",/\b(metal|metalcore|deathcore|djent)\b/],["Punk",/\b(punk|pop punk|hardcore punk)\b/],
       ["Rock",/\b(rock|grunge|shoegaze|britpop|rockabilly)\b/],
@@ -457,7 +458,7 @@ export default function ConcertLe(){
   },[query,busy,manual,view,active,stage,bookingStart]);
   async function resolveResult(r:Result):Promise<Result>{
     if(!r.local)return r;
-    const exact=(await lookup(r.name)).filter(x=>normalize(x.name)===normalize(r.name));
+    const exact=[...new Map((await lookup(r.name)).filter(x=>normalize(x.name)===normalize(r.name)).map(x=>[x.id,x])).values()];
     if(exact.length===1)return exact[0];
     throw Error(exact.length?"Multiple Spotify artists share that name. Search and select the intended artist.":"Artist not found on Spotify.");
   }
@@ -465,7 +466,16 @@ export default function ConcertLe(){
     const resolved=await resolveResult(r);
     // Both independent checks run together rather than making the listener
     // lookup wait for the external music-history lookup.
-    const [data,report]=await Promise.all([getArtist(resolved.id),era?getEra(resolved.id,era):Promise.resolve(undefined)]);
+    // Match catalog evidence to an exact known Spotify ID, or one unique exact
+    // provider result. A name alone is never enough if Spotify has duplicates.
+    const entry=catalogArtist(resolved.name);
+    const identity=entry?(entry.id?Promise.resolve(entry.id===resolved.id):r.local?Promise.resolve(true):lookup(entry.name).then(list=>{
+      const exact=new Set(list.filter(x=>keyOf(x.name)===keyOf(entry.name)).map(x=>x.id));
+      return exact.size===1&&exact.has(resolved.id);
+    },()=>false)):Promise.resolve(false);
+    const curated=era?datedActivity(entry,era):undefined;
+    const reportTask=era?(curated?identity.then(same=>same?{eligible:true,evidence:curated}:getEra(resolved.id,era)):getEra(resolved.id,era)):Promise.resolve(undefined);
+    const [data,report]=await Promise.all([getArtist(resolved.id),reportTask]);
     let eraEvidence:EraEvidence|undefined;
     if(era){
       if(!report?.eligible||!validEvidence(report.evidence)||!canBookEra({eraEvidence:report.evidence} as Candidate,era)){
@@ -476,7 +486,10 @@ export default function ConcertLe(){
     const raw=data.monthly_listeners;
     const listeners=typeof raw==="number"?raw:typeof raw==="string"&&raw.trim()?Number(raw.replace(/,/g,"")):NaN;
     if(!Number.isFinite(listeners)||listeners<0)throw Error("Listener count unavailable for "+resolved.name+".");
-    const genres=Array.isArray(data.genres)?data.genres.filter((g:unknown):g is string=>typeof g==="string"&&g.trim().length>0):[];
+    const supplied:string[]=Array.isArray(data.genres)?data.genres.filter((g:unknown):g is string=>typeof g==="string"&&g.trim().length>0):[];
+    // Catalog genre tags cover crossover acts and fill gaps in provider tags.
+    // Preserve the provider's ordering for the poster's primary genre.
+    const genres=[...new Set([...supplied,...(entry&&await identity?entry.genres:[])])];
     return {id:resolved.id,name:typeof data.name==="string"?data.name:resolved.name,listeners:Math.trunc(listeners),genres,image:result(data)?.image||resolved.image,eraEvidence,day};
   }
   async function detail(r:Result,day:number,seq:number){
@@ -499,31 +512,29 @@ export default function ConcertLe(){
     const remaining=target?p.acts.filter(x=>artistKey(x)!==artistKey(target)):p.acts;
     const budget=p.budget-uniqueCost(remaining);
     if(budget<=0){fail("No listener budget remaining.",true);return}
-    const booked=new Set(p.acts.map(artistKey));
     const seq=++request.current,day=active;
     submitted.current=normalize(query);setError("");setNotice("");setResults([]);setManual(false);setDidYouMean(false);setPredicting(false);setBusy(true);setRandomBusy(true);
-    // Snapshots and broad hints only guide discovery. They do not grant
-    // eligibility. Recheck every sampled artist with the same booking rules.
-    const pool=CATALOG.filter(a=>!booked.has(historyKey(a.name))&&(!p.genre||a.genres.includes(p.genre)||(p.preset==="monsters-of-rock"&&a.genres.includes("Metal")))&&(!p.era||a.eras.some(([from,to])=>from<=p.era!.to&&to>=p.era!.from))&&(a.listeners===undefined||a.listeners<=budget*1.08));
-    const scored=pool.map(a=>{
-      const popularity=a.listeners===undefined?.35:Math.max(.25,Math.min(8,Math.pow(a.listeners/1_000_000,.45)));
-      const fit=a.listeners!==undefined&&a.listeners<=budget?1.5:1;
-      const warm=a.id&&((artistCache.get(a.id)?.until??0)>Date.now());
-      const warmEra=!p.era||(a.id&&((eraCache.get(a.id+":"+p.era.from+":"+p.era.to)?.until??0)>Date.now()));
-      return {a,score:-Math.log(Math.max(.000001,Math.random()))/(popularity*fit*(warm&&warmEra?5:a.id?2.6:1))};
-    }).sort((a,b)=>a.score-b.score).slice(0,4);
+    const missKey=(a:CatalogArtist)=>[p.genre,p.era?.from,p.era?.to,keyOf(a.name)].join(":");
+    const scored=randomPool({era:p.era,genre:p.genre,preset:p.preset,budget,booked:new Set(p.acts.map(a=>keyOf(a.name))),
+      warm:a=>!!a.id&&((artistCache.get(a.id)?.until??0)>Date.now()),
+      recentFailure:a=>(randomMisses.get(missKey(a))??0)>Date.now()
+    }).slice(0,p.era||p.genre?8:5);
+    function rememberMiss(a:CatalogArtist){
+      randomMisses.set(missKey(a),Date.now()+90_000);
+      if(randomMisses.size>240)randomMisses.delete(randomMisses.keys().next().value!);
+    }
     let unavailable=false;
     try{
       // Start one candidate, then hedge with one additional candidate only if
       // the first is slow. Race completed verifications rather than waiting
-      // for every candidate in order. Never run more than two at once or four
-      // attempts per click; a fast first success uses only one artist lookup.
+      // for every candidate in order. Never run more than two at once;
+      // use a bounded fallback pool when a lock makes discovery harder.
       type Attempt={index:number;artist?:Candidate};
       const pending=new Map<number,Promise<Attempt>>();
       let next=0;
       const launch=()=>{
         if(next>=scored.length||pending.size>=2||request.current!==seq)return;
-        const index=next++,entry=scored[index].a;
+        const index=next++,entry=scored[index];
         pending.set(index,candidate(localResult(entry),day,p.era).then(artist=>({index,artist}),()=>({index})));
       };
       launch();
@@ -539,11 +550,12 @@ export default function ConcertLe(){
         pending.delete(completed.index);
         // The next candidate is started only after an unsuccessful outcome.
         const a=completed.artist;
-        if(!a){unavailable=true;launch();continue}
+        if(!a){unavailable=true;rememberMiss(scored[completed.index]);launch();continue}
         const live=current.current;if(!live)return;
         const liveTarget=swapId?live.acts.find(x=>x.id===swapId):undefined;
         const rest=liveTarget?live.acts.filter(x=>artistKey(x)!==artistKey(liveTarget)):live.acts;
-        if(live.acts.some(x=>artistKey(x)===artistKey(a)||x.id===a.id)||uniqueCost(rest)+a.listeners>live.budget||!canBookGenre(a,live.genre,live.preset)||!canBookEra(a,live.era)){launch();continue}
+        if(!canBookGenre(a,live.genre,live.preset)||!canBookEra(a,live.era)){rememberMiss(scored[completed.index]);launch();continue}
+        if(live.acts.some(x=>artistKey(x)===artistKey(a)||x.id===a.id)||uniqueCost(rest)+a.listeners>live.budget){launch();continue}
         if(!liveTarget){
           const duration=defaultDuration(a.listeners,live.budget),s=Math.min(stage,live.stages[day]-1),close=closeOf(live);
           const start=bookingStart??(firstFree(live.acts,day,s,duration,DEFAULT_START,undefined,close,SET_GAP)??firstFree(live.acts,day,s,duration,OPEN,undefined,close,SET_GAP));
@@ -552,7 +564,7 @@ export default function ConcertLe(){
         if(book(a))return;
         launch();
       }
-      if(request.current===seq)fail(unavailable?"Couldn't find a verified artist within your rules and budget. Try Random again or search.":"No eligible artist found for this slot and budget. Try Random again or search.");
+      if(request.current===seq)fail(unavailable?"Couldn't confirm an artist right now. Try Random again or search.":"No match in this batch for your rules, budget and slot. Try Random again or search.");
     }finally{if(request.current===seq){setBusy(false);setRandomBusy(false)}}
   }
   function special(day:number){return book({id:"king-chainz",name:"King Chainz",listeners:0,genres:[],special:true,day})}
