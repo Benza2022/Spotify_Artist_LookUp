@@ -508,27 +508,51 @@ export default function ConcertLe(){
     const scored=pool.map(a=>{
       const popularity=a.listeners===undefined?.35:Math.max(.25,Math.min(8,Math.pow(a.listeners/1_000_000,.45)));
       const fit=a.listeners!==undefined&&a.listeners<=budget?1.5:1;
-      return {a,score:-Math.log(Math.max(.000001,Math.random()))/(popularity*fit*(a.id?1.8:1))};
+      const warm=a.id&&((artistCache.get(a.id)?.until??0)>Date.now());
+      const warmEra=!p.era||(a.id&&((eraCache.get(a.id+":"+p.era.from+":"+p.era.to)?.until??0)>Date.now()));
+      return {a,score:-Math.log(Math.max(.000001,Math.random()))/(popularity*fit*(warm&&warmEra?5:a.id?2.6:1))};
     }).sort((a,b)=>a.score-b.score).slice(0,4);
     let unavailable=false;
     try{
-      for(const {a:entry} of scored){
+      // Start one candidate, then hedge with one additional candidate only if
+      // the first is slow. Race completed verifications rather than waiting
+      // for every candidate in order. Never run more than two at once or four
+      // attempts per click; a fast first success uses only one artist lookup.
+      type Attempt={index:number;artist?:Candidate};
+      const pending=new Map<number,Promise<Attempt>>();
+      let next=0;
+      const launch=()=>{
+        if(next>=scored.length||pending.size>=2||request.current!==seq)return;
+        const index=next++,entry=scored[index].a;
+        pending.set(index,candidate(localResult(entry),day,p.era).then(artist=>({index,artist}),()=>({index})));
+      };
+      launch();
+      while(pending.size){
         if(request.current!==seq)return;
-        let a:Candidate;
-        try{a=await candidate(localResult(entry),day,p.era)}catch{unavailable=true;continue}
+        let timer:ReturnType<typeof setTimeout>|undefined;
+        const candidates:Array<Promise<Attempt|null>>=[...pending.values()];
+        if(pending.size===1&&next<scored.length)candidates.push(new Promise(resolve=>{timer=setTimeout(()=>resolve(null),700)}));
+        const completed=await Promise.race(candidates);
+        if(timer!==undefined)clearTimeout(timer);
         if(request.current!==seq)return;
+        if(completed===null){launch();continue}
+        pending.delete(completed.index);
+        // The next candidate is started only after an unsuccessful outcome.
+        const a=completed.artist;
+        if(!a){unavailable=true;launch();continue}
         const live=current.current;if(!live)return;
         const liveTarget=swapId?live.acts.find(x=>x.id===swapId):undefined;
         const rest=liveTarget?live.acts.filter(x=>artistKey(x)!==artistKey(liveTarget)):live.acts;
-        if(live.acts.some(x=>artistKey(x)===artistKey(a)||x.id===a.id)||uniqueCost(rest)+a.listeners>live.budget||!canBookGenre(a,live.genre,live.preset)||!canBookEra(a,live.era))continue;
+        if(live.acts.some(x=>artistKey(x)===artistKey(a)||x.id===a.id)||uniqueCost(rest)+a.listeners>live.budget||!canBookGenre(a,live.genre,live.preset)||!canBookEra(a,live.era)){launch();continue}
         if(!liveTarget){
           const duration=defaultDuration(a.listeners,live.budget),s=Math.min(stage,live.stages[day]-1),close=closeOf(live);
           const start=bookingStart??(firstFree(live.acts,day,s,duration,DEFAULT_START,undefined,close,SET_GAP)??firstFree(live.acts,day,s,duration,OPEN,undefined,close,SET_GAP));
-          if(start===null||!fits(live.acts,day,s,start,duration,undefined,close,SET_GAP))continue;
+          if(start===null||!fits(live.acts,day,s,start,duration,undefined,close,SET_GAP)){launch();continue}
         }
         if(book(a))return;
+        launch();
       }
-      if(request.current===seq)fail(unavailable?"Couldn't find a verified artist within your rules and budget. Try Lucky again or search.":"No eligible artist found for this slot and budget. Try Lucky again or search.");
+      if(request.current===seq)fail(unavailable?"Couldn't find a verified artist within your rules and budget. Try Random again or search.":"No eligible artist found for this slot and budget. Try Random again or search.");
     }finally{if(request.current===seq){setBusy(false);setRandomBusy(false)}}
   }
   function special(day:number){return book({id:"king-chainz",name:"King Chainz",listeners:0,genres:[],special:true,day})}
@@ -634,7 +658,7 @@ export default function ConcertLe(){
     <header className="topbar"><button className="wordmark" onClick={home} aria-label="ConcertLe home"><span className="mark"><SmileLogo/></span><span><b>Concert<span>Le</span></b><small>BUILD YOUR OWN MUSIC FESTIVAL</small></span></button>{view!=="home"&&<button className="icon-home" onClick={home} aria-label="Home"><Home size={20}/><span>Home</span></button>}</header>
     <main>
       {!ready?<div className="loading">Loading ConcertLe…</div>:view==="home"?<section className="landing simple-landing"><div className="mode-choices"><button className="mode-choice festival-mode" onClick={()=>{setView("festivals");setNotice("");window.scrollTo({top:0})}}><span><strong>Choose Your Festival</strong><small>Reimagine a famous festival with its original days and budget.</small></span></button><button className="mode-choice own-mode" onClick={()=>setup()}><span><strong>Build Your Own</strong><small>Create your dream festival with your own budget and rules.</small></span></button></div><div className="resume-wrap">{plan&&<button className="secondary resume-simple" onClick={()=>{clearSearch();setActive(0);setStage(0);setBookingStart(null);setTimelineFocus(null);setView("builder")}}>Continue {plan.name}<ArrowRight size={15}/></button>}</div>{notice&&<p role="status" className="notice">{notice}</p>}</section>:
-      view==="festivals"?<section className="festival-picker"><button className="back" onClick={home}><ArrowLeft size={17}/> Back</button><div className="picker-heading"><h1>Choose Your Festival</h1></div><div className="festival-grid">{FESTIVALS.map(f=><article key={f.id} className="festival-option" data-festival={f.id}><button className="festival-select" onClick={()=>setupFestival(f)}><div className="festival-option-title"><h2>{f.name}</h2><span className="festival-arrow"><ArrowRight size={21}/></span></div><p>{f.location}</p><div className="festival-metrics"><span><CalendarDays size={15}/>{f.dayNames.length} {f.dayNames.length===1?"day":"days"}</span><span><Headphones size={15}/>{compact(f.budget)} listeners</span><span><Layers size={15}/>{f.stageCap} {f.stageCap===1?"stage":"stages"} max{f.estimatedStages?"*":""}</span></div>{f.genre&&<span className="festival-genre locked"><Lock size={13}/> {festivalGenre(f.genre,f.id)} only</span>}</button><button className="history-card-action" onClick={()=>openHistory(f,"festivals")}><CalendarDays size={16}/> View historical lineup <ArrowRight size={16}/></button></article>)}</div><p className="estimate-note">Estimated listener budgets · *Estimated stage caps</p></section>:
+      view==="festivals"?<section className="festival-picker"><button className="back" onClick={home}><ArrowLeft size={17}/> Back</button><div className="picker-heading"><h1>Choose Your Festival</h1></div><div className="festival-grid">{FESTIVALS.map(f=><article key={f.id} className="festival-option" data-festival={f.id}><button className="festival-select" onClick={()=>setupFestival(f)}><div className="festival-option-title"><h2>{f.name}</h2><span className="festival-arrow"><ArrowRight size={21}/></span></div><p>{f.location}</p><div className="festival-metrics"><span><CalendarDays size={15}/>{f.dayNames.length} {f.dayNames.length===1?"day":"days"}</span><span><Headphones size={15}/>{compact(f.budget)} listeners</span><span><Layers size={15}/>{f.stageCap} {f.stageCap===1?"stage":"stages"} max</span></div>{f.genre&&<span className="festival-genre locked"><Lock size={13}/> {festivalGenre(f.genre,f.id)} only</span>}</button><button className="history-card-action" onClick={()=>openHistory(f,"festivals")}><CalendarDays size={16}/> View historical lineup <ArrowRight size={16}/></button></article>)}</div><p className="estimate-note">Estimated listener budgets</p></section>:
       view==="history"&&historyPreset?<FestivalHistory key={historyPreset.id} preset={historyPreset} onBack={()=>{preloadRun.current++;setPreloading(false);setView(historyBack);window.scrollTo({top:0})}} onBuild={()=>setupFestival(historyPreset)} onPreload={()=>preloadFestival(historyPreset,historyBack==="setup"?name:"My "+historyPreset.name,historyBack==="setup"?Number(budgetText.replace(/,/g,"")):historyPreset.budget)} preloading={preloading} errorMessage={notice}/>: 
       view==="setup"?<section className="setup-wrap"><button className="back" onClick={()=>setupReturn==="shared"?setView("shared"):setupReturn==="festivals"?setView("festivals"):home()}><ArrowLeft size={17}/> Back</button><div className="setup card"><h1>{selectedFestival?selectedFestival.name:challenge?"Same rules":"Create your festival"}</h1>{selectedFestival&&<p>{selectedFestival.location}</p>}{selectedFestival&&selectedFestival.id!=="woodstock"&&<button type="button" className="secondary setup-history" onClick={()=>openHistory(selectedFestival,"setup")}><CalendarDays size={17}/> View historical lineup <ArrowRight size={16}/></button>}<form onSubmit={start}>
         <label>Festival duration<select disabled={challenge||preloading} value={rules.days} onChange={e=>{const days=Number(e.target.value) as Days;setRules({...rules,days,budget:days*DAILY});setBudgetText(num(days*DAILY))}}>{selectedFestival?<option value={rules.days}>{rules.days} {rules.days===1?"day":"days"} · {stageLimit(rules.preset)} {stageLimit(rules.preset)===1?"stage":"stages"} max</option>:<><option value={1}>One day</option><option value={2}>Two days</option><option value={3}>Full weekend</option></>}</select></label>
@@ -656,7 +680,7 @@ export default function ConcertLe(){
       </>}
       {view!=="builder"&&notice&&<div className="notice" role="status">{notice}</div>}
       {view==="builder"?<div className="booking card"><div className="booking-top"><div><h2>{swapArtist?"Swap artist":"Add artist"}</h2><span>{swapArtist?<><b>{swapArtist.name}</b> · {num(swapArtist.listeners)} listeners</>:<><b>{names(displayed.days,displayed.preset)[active]}{displayed.stages[active]>1?" · "+stageTitle(displayed,active,stage):""}</b></>}{bookingStart!==null&&<span className="selected-booking-time"> · {time(bookingStart)} <button type="button" aria-label="Clear selected booking time" title="Clear selected time" onClick={()=>{retargetSearch();setBookingStart(null)}}><X size={13}/></button></span>}</span></div><div className="booking-controls">{swapArtist?<button className="secondary" onClick={()=>{setSwapId(null);clearSearch()}}>Cancel swap</button>:null}{!swapArtist&&displayed.stages[active]>1&&<label>Stage<select aria-label="Select booking stage" value={stage} onChange={e=>chooseStage(Number(e.target.value))}>{Array.from({length:displayed.stages[active]},(_,i)=><option key={i} value={i}>{stageTitle(displayed,active,i)}</option>)}</select></label>}</div></div>
-        <form className={"search-form"+(shake?" shake":"")} onSubmit={search}><div className="search-field"><Search size={20}/><input ref={searchRef} aria-label="Search for an artist" placeholder="Search artists…" maxLength={100} value={query} onChange={e=>{request.current++;submitted.current="";const value=e.target.value;setQuery(value);setBusy(false);setRandomBusy(false);setResults(previous=>mergeSuggestions(value,[],previous));setError("");setNotice("");setManual(false);setDidYouMean(false);setPredicting(false)}} required/><button type="button" className="clear" aria-label="Clear search" onClick={clearSearch}>{query&&<X size={17}/>}</button></div><button className="primary" disabled={busy||!query.trim()} type="submit">{busy&&!randomBusy?"Searching…":swapArtist?"Find replacement":"Search"}</button><button className="secondary lucky-button" type="button" disabled={busy} onClick={randomArtist} aria-label="Pick a random eligible artist"><Shuffle size={17}/>{randomBusy?"Picking…":"Lucky"}</button></form>
+        <form className={"search-form"+(shake?" shake":"")} onSubmit={search}><div className="search-field"><Search size={20}/><input ref={searchRef} aria-label="Search for an artist" placeholder="Search artists…" maxLength={100} value={query} onChange={e=>{request.current++;submitted.current="";const value=e.target.value;setQuery(value);setBusy(false);setRandomBusy(false);setResults(previous=>mergeSuggestions(value,[],previous));setError("");setNotice("");setManual(false);setDidYouMean(false);setPredicting(false)}} required/><button type="button" className="clear" aria-label="Clear search" onClick={clearSearch}>{query&&<X size={17}/>}</button></div><button className="primary" disabled={busy||!query.trim()} type="submit">{busy&&!randomBusy?"Searching…":swapArtist?"Find replacement":"Search"}</button><button className="secondary random-button" type="button" disabled={busy} onClick={randomArtist} aria-label="Pick a random eligible artist"><Shuffle size={17}/>{randomBusy?"Picking…":"Random"}</button></form>
         {error&&<div className="error" role="alert"><CircleAlert size={16}/>{error}</div>}{notice&&<div className="notice" role="status"><Check size={15}/>{notice}</div>}
         {predicting&&!results.length&&<p className="predicting" role="status">Finding artists…</p>}{didYouMean&&results.length>0&&<p className="did-you-mean" role="status">Did you mean one of these artists?</p>}{results.length>0&&<div className="search-results predictive-results">{results.map(r=><button key={r.id} disabled={busy} onClick={()=>addResult(r)}><Avatar a={r}/><strong>{r.name}</strong><span><Plus size={18}/> {swapArtist?"Swap":"Book"}</span></button>)}</div>}
         {!manual&&!displayed.genre&&!displayed.era&&query.trim()&&!busy&&<button className="text-button" onClick={()=>openManual("Add artist manually")}><Plus size={16}/> Add manually</button>}

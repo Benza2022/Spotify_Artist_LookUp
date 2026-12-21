@@ -990,31 +990,31 @@ input::placeholder,textarea::placeholder{color:#777}
  .lineup-manager{padding:10px 12px}
 }
 
-/* The interface uses three solid colors: aubergine, cream and vermilion.
+/* The interface uses three solid colors: forest green, cream and deep leaf green.
    Concert choices, artists and posters retain their own expressive colors. */
-:root{--ink:#302335;--muted:#6e5c6a;--dark:#312334;--paper:#fff7e8;--cream:#312334;--accent:#e64938;--violet:#80536f;--violet-dark:#593e55;--violet-soft:#efe2e9;--line:#dfd2bf;--shadow:none;--red:#a9323c}
-body{background:#312334;color:#fff7e8}
-.topbar{background:#312334;border-bottom-color:#594158}
+:root{--ink:#183b2c;--muted:#52675b;--dark:#173e2e;--paper:#fff7e8;--cream:#173e2e;--accent:#297b50;--violet:#467b5d;--violet-dark:#285740;--violet-soft:#e3ebdf;--line:#dfd2bf;--shadow:none;--red:#a9323c}
+body{background:linear-gradient(145deg,#285a40 0%,#173f2e 48%,#123426 100%);background-attachment:fixed;color:#fff7e8}
+.topbar{background:transparent;border-bottom-color:#52725f}
 .wordmark{background:#fff}
-.wordmark b,.wordmark b span,.mark{color:#312334}
-.icon-home,.back{background:#4e374e;border-color:#725771;color:#fff7e8}
-.icon-home:hover,.back:hover{background:#6a4b66;color:#fff7e8}
-.eyebrow,.workspace-title .eyebrow,.poster-finish-header .eyebrow{color:#f1dbeb}
-.card,.timeline-card,.edit-dialog,.poster-day,.playlist-songs{background:#fff7e8;color:#302335;border-color:#e5d8c6}
-.card .eyebrow,.card .text-button,.card .did-you-mean{color:#604358}
-button.primary,.card button.primary,.setup button.primary,.edit-dialog button.primary,.playlist button.primary,.booking button.primary{background:#e64938;border-color:#e64938;color:#fffdf8}
-button.primary:not(:disabled):hover,.card button.primary:not(:disabled):hover,.setup button.primary:not(:disabled):hover,.booking button.primary:not(:disabled):hover{background:#c73327;color:#fffdf8}
-button.secondary{background:#fff7e8;color:#302335;border-color:#d7c8b5}
-button.secondary:not(:disabled):hover{background:#f2e6d5;color:#302335}
-.card button.secondary,.setup button.secondary{background:#f2e8d9;border-color:#d7c8b5;color:#302335}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.timeline-scroll:focus-visible{outline:3px solid #e64938;outline-offset:2px}
-input,select,textarea,.search-field{background:#fffdf6;color:#302335;border-color:#d9cbb8}
-input:disabled,select:disabled{background:#efe6d9;color:#6e5c6a}
-.check-label>input{accent-color:#80536f}.check-label svg{color:#684962}
+.wordmark b,.wordmark b span,.mark{color:#173e2e}
+.icon-home,.back{background:#28543e;border-color:#557b64;color:#fff7e8}
+.icon-home:hover,.back:hover{background:#38694f;color:#fff7e8}
+.eyebrow,.workspace-title .eyebrow,.poster-finish-header .eyebrow{color:#e2eee3}
+.card,.timeline-card,.edit-dialog,.poster-day,.playlist-songs{background:#fff7e8;color:#183b2c;border-color:#e5d8c6}
+.card .eyebrow,.card .text-button,.card .did-you-mean{color:#325a43}
+button.primary,.card button.primary,.setup button.primary,.edit-dialog button.primary,.playlist button.primary,.booking button.primary{background:#297b50;border-color:#297b50;color:#fffdf8}
+button.primary:not(:disabled):hover,.card button.primary:not(:disabled):hover,.setup button.primary:not(:disabled):hover,.booking button.primary:not(:disabled):hover{background:#246740;color:#fffdf8}
+button.secondary{background:#fff7e8;color:#183b2c;border-color:#d7c8b5}
+button.secondary:not(:disabled):hover{background:#f2e6d5;color:#183b2c}
+.card button.secondary,.setup button.secondary{background:#f2e8d9;border-color:#d7c8b5;color:#183b2c}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.timeline-scroll:focus-visible{outline:3px solid #297b50;outline-offset:2px}
+input,select,textarea,.search-field{background:#fffdf6;color:#183b2c;border-color:#d9cbb8}
+input:disabled,select:disabled{background:#efe6d9;color:#52675b}
+.check-label>input{accent-color:#467b5d}.check-label svg{color:#355d47}
 .genre-lock,.era-lock,.manual{background:#f0e8db;border:1px solid #ded1c0;border-radius:9px}
 .era-lock{padding:12px}.era-lock .check-label{margin:0}
-.tags span,.tags .preset-tag{background:#4e374e;border-color:#725771;color:#fff7e8}
-.card .tags span{background:#efe2e7;color:#53364e;border-color:#d7c6cf}
+.tags span,.tags .preset-tag{background:#28543e;border-color:#557b64;color:#fff7e8}
+.card .tags span{background:#e2ebdf;color:#2a543e;border-color:#c6d7c4}
 .mode-choice.festival-mode{background:#244bd9;color:#fff;border-color:#244bd9}
 .mode-choice.own-mode{background:#d32f27;color:#fff;border-color:#d32f27}
 .mode-choice.own-mode small{color:#fff}
@@ -1025,72 +1025,72 @@ input:disabled,select:disabled{background:#efe6d9;color:#6e5c6a}
 .festival-option[data-festival="monsters-of-rock"]{--ticket:#b72f36;--ticket-edge:#b72f36;--ticket-ink:#fff;--ticket-detail:#fff}
 .festival-option{border-radius:13px}
 .festival-select{min-height:145px}
-.history-card-action,.history-build{background:#fff7e8;color:#302335;border-color:#fff7e8}
-.history-card-action:hover,.history-build:hover{background:#f0e4d5;color:#302335}
+.history-card-action,.history-build{background:#fff7e8;color:#183b2c;border-color:#fff7e8}
+.history-card-action:hover,.history-build:hover{background:#f0e4d5;color:#183b2c}
 .history-card-action{margin-bottom:12px}
-.picker-heading p,.estimate-note,.estimate-note a{color:#f1ddea}
+.picker-heading p,.estimate-note,.estimate-note a{color:#edf5ea}
 .setup{max-width:600px}
 .setup:has(.era-content){max-width:830px;width:100%}
-.setup>p,.booking-top span,.booking-controls label{color:#6e5c6a}
-.budget{background:#4a354d;color:#fff7e8;border-color:#70576e}
+.setup>p,.booking-top span,.booking-controls label{color:#52675b}
+.budget{background:#214c36;color:#fff7e8;border-color:#52745e}
 .budget strong{color:#fff7e8}
-.budget .eyebrow,.budget-right span,.budget-foot{color:#f1dbeb}
-.meter{background:#795d77}.meter i{background:#e64938}
-.budget-over{background:#8b2835;border-color:#e64938}.budget-over .meter{background:#572035}.budget-over strong,.budget-over .budget-right span{color:#fff7e8}
+.budget .eyebrow,.budget-right span,.budget-foot{color:#e2eee3}
+.meter{background:#4a7056}.meter i{background:#297b50}
+.budget-over{background:#8b2835;border-color:#297b50}.budget-over .meter{background:#572035}.budget-over strong,.budget-over .budget-right span{color:#fff7e8}
 .workspace-title{color:#fff7e8}
-.booking-top b,.selected-booking-time{color:#593e55!important}
+.booking-top b,.selected-booking-time{color:#285740!important}
 .search-field{border-color:#cbbfae}
-.search-field:focus-within{border-color:#80536f;box-shadow:0 0 0 2px #80536f26}
-.search-results>button,.search-results>button:hover{background:#f0e8db;color:#302335;border-color:#ddcdbb}
-.search-results>button:hover{background:#eadce5}
-.day-tabs button{background:#f0e8db;color:#302335;border-color:#d7c8b5}
-.day-tabs button.selected{background:#69435f;color:#fff7e8;border-color:#69435f}
+.search-field:focus-within{border-color:#467b5d;box-shadow:0 0 0 2px #467b5d26}
+.search-results>button,.search-results>button:hover{background:#f0e8db;color:#183b2c;border-color:#ddcdbb}
+.search-results>button:hover{background:#dce9db}
+.day-tabs button{background:#f0e8db;color:#183b2c;border-color:#d7c8b5}
+.day-tabs button.selected{background:#2f6347;color:#fff7e8;border-color:#2f6347}
 .day-tabs button:not(.selected) span{background:#e0d4c0}
-.timeline-title{background:#f0e8db;border-color:#d7c8b5;color:#302335}
-.timeline-title p{color:#6e5c6a}
-.timeline-title button.secondary{background:#fff7e8;color:#302335;border-color:#d7c8b5}
-.timeline-scroll{background:#fffdf6;scrollbar-color:#94758d #f0e8db}
-.stage-label,.time-axis,.hour-label{background:#f1e8dc;color:#302335;border-color:#ddcdbb}
-.stage-label.stage-selected{background:#69435f;color:#fff7e8}
+.timeline-title{background:#f0e8db;border-color:#d7c8b5;color:#183b2c}
+.timeline-title p{color:#52675b}
+.timeline-title button.secondary{background:#fff7e8;color:#183b2c;border-color:#d7c8b5}
+.timeline-scroll{background:#fffdf6;scrollbar-color:#658a70 #f0e8db}
+.stage-label,.time-axis,.hour-label{background:#f1e8dc;color:#183b2c;border-color:#ddcdbb}
+.stage-label.stage-selected{background:#2f6347;color:#fff7e8}
 .stage-label.stage-selected svg{color:#fff7e8}
-.stage-count,.stage-label.axis-label{color:#6e5c6a}
+.stage-count,.stage-label.axis-label{color:#52675b}
 .stage-heading{position:sticky;top:0;z-index:5;display:flex;align-items:stretch;background:#f1e8dc;border-right:1px solid #ddcdbb;border-bottom:1px solid #ddcdbb}
 .stage-heading .stage-label{position:static;flex:1;min-width:0;border:0}
-.stage-heading-selected{background:#69435f}
+.stage-heading-selected{background:#2f6347}
 .stage-remove{display:grid;place-items:center;align-self:stretch;flex:none;padding:0 10px;background:transparent;color:#6b5f76;border:0;border-radius:0}
 .stage-heading-selected .stage-remove{color:#fff7e8}
-.stage-remove:hover{background:#e64938;color:#302335}
+.stage-remove:hover{background:#297b50;color:#183b2c}
 .stage-remove:focus-visible{outline-offset:-3px}
 .axis-track{border-color:#ddcdbb}
 .stage-track{background-color:#fffdf6;background-image:linear-gradient(to bottom,#d8cdbc 1px,transparent 1px),linear-gradient(to bottom,#eee7dc 1px,transparent 1px);border-color:#ddcdbb}
 .stage-selected-track{background-color:#fff8ea}
-.timeline-act{border-color:#30233533}
-.legend,.hint,.schedule-heading p,.poster-stats,.poster-stats b{color:#ecdae6}
-.view-switch{background:#4e374e;border-color:#70576e}
-.view-switch button{color:#fff7e8}.view-switch button.selected{background:#fff7e8;color:#302335}
+.timeline-act{border-color:#183b2c33}
+.legend,.hint,.schedule-heading p,.poster-stats,.poster-stats b{color:#e3ece2}
+.view-switch{background:#28543e;border-color:#52745e}
+.view-switch button{color:#fff7e8}.view-switch button.selected{background:#fff7e8;color:#183b2c}
 .poster-export h1,.gallery-card h2{color:#fff7e8}
-.history-day-tabs button,.history-controls select{background:#fffdf6;color:#302335;border-color:#d7c8b5}
-.history-day-tabs button.selected{background:#69435f;color:#fff7e8}
+.history-day-tabs button,.history-controls select{background:#fffdf6;color:#183b2c;border-color:#d7c8b5}
+.history-day-tabs button.selected{background:#2f6347;color:#fff7e8}
 .era-content{margin-top:9px}
-.era-current{font-size:1.04rem;font-weight:900;color:#69435f;margin-bottom:10px}
-.era-scroll{overflow-x:auto;padding:2px 0 5px;scrollbar-width:thin;scrollbar-color:#94758d transparent}
+.era-current{font-size:1.04rem;font-weight:900;color:#2f6347;margin-bottom:10px}
+.era-scroll{overflow-x:auto;padding:2px 0 5px;scrollbar-width:thin;scrollbar-color:#658a70 transparent}
 .era-inner{min-width:calc(var(--ticks)*45px)}
 .era-decade-buttons{display:grid;grid-template-columns:repeat(var(--ticks),minmax(45px,1fr));gap:2px}
-.era-decade-buttons button{font-size:.72rem;font-weight:800;line-height:1.1;min-height:39px;border:1px solid #ddcdbb;color:#5d4358;background:#fff7e8;padding:4px 2px;border-radius:5px}
-.era-decade-buttons button.era-selected{background:#69435f;border-color:#69435f;color:#fff7e8}
-.era-decade-buttons button:hover:not(:disabled){background:#f4bdac;color:#302335}
-.era-track{position:relative;margin:14px 10px 12px;height:8px;background:#dac9d4;border-radius:9px}
-.era-fill{position:absolute;left:var(--from);right:calc(100% - var(--to));height:100%;background:#e64938;border-radius:9px}
+.era-decade-buttons button{font-size:.72rem;font-weight:800;line-height:1.1;min-height:39px;border:1px solid #ddcdbb;color:#395a46;background:#fff7e8;padding:4px 2px;border-radius:5px}
+.era-decade-buttons button.era-selected{background:#2f6347;border-color:#2f6347;color:#fff7e8}
+.era-decade-buttons button:hover:not(:disabled){background:#d0e6c9;color:#183b2c}
+.era-track{position:relative;margin:14px 10px 12px;height:8px;background:#cbdfc9;border-radius:9px}
+.era-fill{position:absolute;left:var(--from);right:calc(100% - var(--to));height:100%;background:#297b50;border-radius:9px}
 .era-range{appearance:none;min-height:0!important;position:absolute;inset:-13px 0 auto;width:100%;height:34px;background:transparent!important;pointer-events:none;border:0!important;padding:0!important;margin:0;box-shadow:none!important;cursor:ew-resize}
-.era-range::-webkit-slider-thumb{appearance:none;width:20px;height:26px;border-radius:5px;background:#69435f;border:2px solid #fff7e8;pointer-events:auto;cursor:ew-resize;box-shadow:0 1px 3px #30233550}
-.era-range::-moz-range-thumb{width:17px;height:22px;border-radius:5px;background:#69435f;border:2px solid #fff7e8;pointer-events:auto;cursor:ew-resize}
+.era-range::-webkit-slider-thumb{appearance:none;width:20px;height:26px;border-radius:5px;background:#2f6347;border:2px solid #fff7e8;pointer-events:auto;cursor:ew-resize;box-shadow:0 1px 3px #183b2c50}
+.era-range::-moz-range-thumb{width:17px;height:22px;border-radius:5px;background:#2f6347;border:2px solid #fff7e8;pointer-events:auto;cursor:ew-resize}
 .era-range::-webkit-slider-runnable-track{background:transparent;height:26px}
 .era-range::-moz-range-track{background:transparent}
 .era-range:focus-visible{outline:none!important}
-.era-range:focus-visible::-webkit-slider-thumb{outline:2px solid #e64938;outline-offset:2px}
+.era-range:focus-visible::-webkit-slider-thumb{outline:2px solid #297b50;outline-offset:2px}
 .era-years{display:grid;grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);gap:9px;align-items:end;max-width:320px;margin:6px 0 0}
 .era-years>span{text-align:center;padding-bottom:11px}
-.era-years label{font-size:.83rem;color:#5d4358;margin:0}
+.era-years label{font-size:.83rem;color:#395a46;margin:0}
 .era-years input{min-width:0;width:100%;padding:8px 10px}
 .poster-gallery{max-width:1130px;margin:0 auto}
 .poster-gallery h1{margin:12px 0 20px;font-size:clamp(1.9rem,4vw,3.2rem)}
@@ -1106,22 +1106,31 @@ input:disabled,select:disabled{background:#efe6d9;color:#6e5c6a}
 /* Solid high-contrast choices, quiet consistent controls. */
 .mode-choice{box-shadow:none;opacity:1}
 .mode-choice small{opacity:1}
-button.primary,.card button.primary,.setup button.primary,.edit-dialog button.primary,.playlist button.primary,.booking button.primary{background:#c73528;border-color:#c73528;color:#fff}
-button.primary:not(:disabled):hover,.card button.primary:not(:disabled):hover,.setup button.primary:not(:disabled):hover,.booking button.primary:not(:disabled):hover{background:#a92820;color:#fff;border-color:#a92820}
-.search-form .lucky-button{display:flex;gap:6px;align-items:center;justify-content:center;white-space:nowrap;font-weight:850;min-height:44px;background:#f2e8d9;border:1px solid #c6b6a4;color:#302335}
-.search-form .lucky-button:hover:not(:disabled){background:#e5d5c6}
+button.primary,.card button.primary,.setup button.primary,.edit-dialog button.primary,.playlist button.primary,.booking button.primary{background:#287549;border-color:#287549;color:#fff}
+button.primary:not(:disabled):hover,.card button.primary:not(:disabled):hover,.setup button.primary:not(:disabled):hover,.booking button.primary:not(:disabled):hover{background:#1c5737;color:#fff;border-color:#1c5737}
+.search-form .random-button{display:flex;gap:6px;align-items:center;justify-content:center;white-space:nowrap;font-weight:850;min-height:44px;background:#f2e8d9;border:1px solid #c6b6a4;color:#183b2c}
+.search-form .random-button:hover:not(:disabled){background:#e2e7d5}
 .booking .day-tabs{margin-top:14px;margin-bottom:0}
-.search-results button>span,.search-field>svg{color:#69435f}
-.search-results .avatar{background:#e3d2df;color:#593e55}
-.booking .predicting{color:#6e5c6a}
+.search-results button>span,.search-field>svg{color:#2f6347}
+.search-results .avatar{background:#dce8d9;color:#285740}
+.booking .predicting{color:#52675b}
 @media(max-width:680px){
  .search-form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
- .search-form .lucky-button{font-size:.8rem;padding:8px 9px;gap:4px}
- .search-form .lucky-button svg{width:15px;height:15px}
+ .search-form .random-button{font-size:.8rem;padding:8px 9px;gap:4px}
+ .search-form .random-button svg{width:15px;height:15px}
  .search-form .search-field{min-width:0}
 }
 @media(max-width:430px){
  .search-form{grid-template-columns:1fr 1fr}
  .search-form .search-field{grid-column:1/-1}
- .search-form .primary,.search-form .lucky-button{justify-content:center;width:100%}
+ .search-form .primary,.search-form .random-button{justify-content:center;width:100%}
 }
+
+/* The genre locks are a single consistent, readable cream tag. */
+.festival-option[data-festival] .festival-genre.locked{background:#fff7e8;color:#183b2c;border:1px solid #183b2c20}
+.budget{background:linear-gradient(130deg,#326348,#245139);border-color:#61836a}
+.budget-over{background:#8c332c;border-color:#e17654}
+.meter i{background:#a3d07c}
+.search-field:focus-within{border-color:#477b5a;box-shadow:0 0 0 2px #477b5a26}
+
+.budget-over .meter i{background:#ffad84}
