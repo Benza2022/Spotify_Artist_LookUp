@@ -1100,3 +1100,5 @@ input:disabled,select:disabled{background:#efe6d9;color:#70677a}
 .gallery-card canvas{width:100%;height:auto;display:block;border-radius:8px;box-shadow:0 3px 10px #14132a55}
 @media(max-width:760px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.gallery-card h2{font-size:.98rem}.setup:has(.era-content){max-width:100%}.era-lock{padding:10px}.stage-remove{padding:0 9px}}
 @media(max-width:370px){.gallery-grid{grid-template-columns:1fr}}
+
+.setup-wrap:has(.era-content){max-width:830px;width:100%}

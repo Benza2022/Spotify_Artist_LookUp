@@ -41,7 +41,7 @@ export function FestivalHistory({preset,onBack,onBuild,onPreload,preloading,erro
       <div className="history-hero-content">
         
         <h1>{preset.name} {archive?.edition??preset.edition}</h1>
-        <p>{preset.location} · {preset.dayNames.length} days</p>
+        <p>{preset.location} · {preset.dayNames.length} {preset.dayNames.length===1?"day":"days"}</p>
         {archive&&<div className="history-facts"><span><Music2 size={16}/> {count.toLocaleString()} sets</span><span>{archive.coverage}</span></div>}
       </div>
       <div className="history-hero-actions"><button className="history-build" disabled={!archive||preloading} onClick={onPreload}>{preloading?"Preloading…":"Preload & edit lineup"} <ArrowRight size={19}/></button><button className="history-start-empty" disabled={preloading} onClick={onBuild}>Build from scratch <ArrowRight size={16}/></button></div>
