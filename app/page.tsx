@@ -5,9 +5,12 @@ import type { FormEvent, PointerEvent as ReactPointerEvent } from "react";
 import { ArrowRight, ArrowLeft, ArrowDown, ArrowUp, Search, X, Plus, Music2, Headphones, ChevronDown, Home, Check, Share2, Copy, CalendarDays, Lock, GripHorizontal, Clock3, ListMusic, ExternalLink, CircleAlert, Sparkles, Minus, Layers, Trash2, Shuffle } from "lucide-react";
 
 import { FestivalPoster } from "./festival-poster";
-import { catalogArtist, datedActivity, instantMatches, keyOf, randomPool } from "./artist-catalog";
+import { catalogArtist, catalogOrigin, datedActivity, instantMatches, keyOf, randomPool } from "./artist-catalog";
 import type { CatalogArtist } from "./artist-catalog";
 import { EraPicker } from "./era-picker";
+import { GeographyPicker } from "./geography-picker";
+import { geographyLabel, validGeography, validGeoEvidence, geographyMatches, canBookGeography } from "./geography";
+import type { Geography, GeoEvidence } from "./geography";
 import { eraLabel, validEra, validEvidence, overlapsEra } from "./era";
 import type { Era, EraEvidence } from "./era";
 import { FestivalHistory } from "./festival-history";
@@ -18,8 +21,8 @@ import { FESTIVALS, festivalById, festivalGenre, stageLimit } from "./festivals"
 import type { FestivalPreset } from "./festivals";
 
 type Days = number;
-type Rules = { days: Days; budget: number; genre: string; preset?: string; era?:Era };
-type Artist = { id: string; name: string; listeners: number; genres: string[]; image?: string; manual?: boolean; special?: boolean; historical?: boolean; estimated?: boolean; timingEstimated?: boolean; spotifyId?: string; eraEvidence?:EraEvidence; day: number; stage: number; start: number; duration: number };
+type Rules = { days: Days; budget: number; genre: string; preset?: string; era?:Era; geo?:Geography };
+type Artist = { id: string; name: string; listeners: number; genres: string[]; image?: string; manual?: boolean; special?: boolean; historical?: boolean; estimated?: boolean; timingEstimated?: boolean; spotifyId?: string; eraEvidence?:EraEvidence; geoEvidence?:GeoEvidence; day: number; stage: number; start: number; duration: number };
 type Candidate = Omit<Artist, "stage" | "start" | "duration">;
 type Plan = Rules & { name: string; acts: Artist[]; stages: number[]; historical?: boolean; stageNames?: string[][]; historyNote?: string };
 type Result = { id: string; name: string; image?: string; local?:boolean };
@@ -44,6 +47,7 @@ function memoFetch<T>(cache:Map<string,CacheEntry<T>>,key:string,ttl:number,load
 }
 const artistCache=new Map<string,CacheEntry<any>>();
 const eraCache=new Map<string,CacheEntry<any>>();
+const geoCache=new Map<string,CacheEntry<GeoEvidence>>();
 const randomMisses=new Map<string,number>();
 async function getArtist(id:string){
   return memoFetch(artistCache,id,5*60_000,async()=>{
@@ -57,6 +61,13 @@ async function getEra(id:string,era:Era){
     const response=await fetch("/api/era?id="+encodeURIComponent(id)+"&from="+era.from+"&to="+era.to),report=await response.json();
     if(!response.ok||(!report.eligible&&report.reason!=="outside"&&!validEvidence(report.evidence)))throw Error("Could not verify artist activity for "+eraLabel(era)+".");
     return report;
+  });
+}
+async function getGeography(id:string):Promise<GeoEvidence>{
+  return memoFetch(geoCache,id,60*60_000,async()=>{
+    const response=await fetch("/api/geography?id="+encodeURIComponent(id)),report=await response.json();
+    if(!response.ok||!validGeoEvidence(report.evidence))throw Error("Artist origin could not be verified.");
+    return report.evidence;
   });
 }
 type Track = { id: string; name: string; streams: number };
@@ -149,6 +160,8 @@ function validate(p:any):Plan{
   const historical=p.historical===true&&!!preset;
   if(p.era!==undefined&&(preset||!validEra(p.era)))throw new Error("Invalid era");
   const era:Era|undefined=p.era;
+  if(p.geo!==undefined&&(preset||!validGeography(p.geo)))throw new Error("Invalid geography");
+  const geo:Geography|undefined=p.geo;
   const legacy=!Array.isArray(p.stages);
   const stages:number[]=legacy?Array.from({length:p.days},()=>1):p.stages;
   if(stages.length!==p.days||stages.some(s=>!Number.isInteger(s)||s<1||s>stageLimit(preset?.id)))throw new Error("Invalid stages");
@@ -172,11 +185,12 @@ function validate(p:any):Plan{
       if(start===null)throw new Error("This old lineup has too many sets for the new timeline.");
     }
     if(!Number.isInteger(stage)||stage<0||stage>=stages[day]||!Number.isInteger(start)||start%5!==0||!fits(acts,day,stage,start,a.duration,undefined,historical?HISTORY_CLOSE:CLOSE))throw new Error("Invalid or overlapping set");
-    acts.push({id:a.id,name:a.name.slice(0,100),listeners:a.listeners,genres,image:imageUrl(a.image),manual:!!a.manual,special,historical:historical&&a.historical===true&&/^archive-\d+$/.test(a.id),estimated:historical&&a.historical===true&&!!a.estimated,timingEstimated:historical&&!!a.timingEstimated,spotifyId:typeof a.spotifyId==="string"&&/^[A-Za-z0-9]{22}$/.test(a.spotifyId)?a.spotifyId:undefined,eraEvidence:validEvidence(a.eraEvidence)?a.eraEvidence:undefined,day,stage,start,duration:a.duration});
+    acts.push({id:a.id,name:a.name.slice(0,100),listeners:a.listeners,genres,image:imageUrl(a.image),manual:!!a.manual,special,historical:historical&&a.historical===true&&/^archive-\d+$/.test(a.id),estimated:historical&&a.historical===true&&!!a.estimated,timingEstimated:historical&&!!a.timingEstimated,spotifyId:typeof a.spotifyId==="string"&&/^[A-Za-z0-9]{22}$/.test(a.spotifyId)?a.spotifyId:undefined,eraEvidence:validEvidence(a.eraEvidence)?a.eraEvidence:undefined,geoEvidence:validGeoEvidence(a.geoEvidence)?a.geoEvidence:undefined,day,stage,start,duration:a.duration});
   }
-  const plan={days:p.days as Days,budget:p.budget,genre:p.genre,preset:preset?.id,era,name:p.name.slice(0,65)||"My festival",acts,stages,historical,stageNames:historical&&Array.isArray(p.stageNames)?stages.map((n,i)=>Array.from({length:n},(_,j)=>typeof p.stageNames[i]?.[j]==="string"?p.stageNames[i][j].slice(0,120):"Stage "+(j+1))):undefined,historyNote:historical&&typeof p.historyNote==="string"?p.historyNote.slice(0,1500):undefined};
+  const plan={days:p.days as Days,budget:p.budget,genre:p.genre,preset:preset?.id,era,geo,name:p.name.slice(0,65)||"My festival",acts,stages,historical,stageNames:historical&&Array.isArray(p.stageNames)?stages.map((n,i)=>Array.from({length:n},(_,j)=>typeof p.stageNames[i]?.[j]==="string"?p.stageNames[i][j].slice(0,120):"Stage "+(j+1))):undefined,historyNote:historical&&typeof p.historyNote==="string"?p.historyNote.slice(0,1500):undefined};
   if(preset&&acts.some(a=>!a.historical&&!canBookGenre(a,p.genre,preset.id)))throw new Error("Invalid genre");
   if(era&&acts.some(a=>!canBookEra(a,era)))throw new Error("Invalid artist era");
+  if(geo&&acts.some(a=>!canBookGeography(a,geo)))throw new Error("Invalid artist geography");
   if(!historical&&cost(plan)>plan.budget)throw new Error("Invalid budget");
   return plan;
 }
@@ -215,7 +229,7 @@ async function readLink(token:string){
 }
 function Avatar({a}:{a:{image?:string;name:string}}){const [failed,setFailed]=useState(false);return <div className="avatar">{a.image&&!failed?<img src={a.image} alt="" onError={()=>setFailed(true)}/>:<Music2 size={20}/>}</div>}
 function Budget({p}:{p:Plan}){const used=cost(p),pct=used/p.budget*100,over=used>p.budget;return <div className={"budget"+(over?" budget-over":"")}><div className="budget-line"><div><div className="eyebrow">{over?"OVER BUDGET":"LISTENERS REMAINING"}</div><strong>{num(Math.abs(p.budget-used))}</strong></div><div className="budget-right"><b>{num(p.budget)} total</b><br/><span>{p.historical?new Set(p.acts.map(artistKey)).size+" artists · "+p.acts.length+" sets":p.acts.length+" "+(p.acts.length===1?"act":"acts")}{p.historical?" · Est.":""}</span></div></div><div className="meter" role="progressbar" aria-label="Listener budget used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100,Math.round(pct))}><i style={{width:Math.min(100,pct)+"%"}}/></div>{over&&<p className="budget-warning">Remove or swap artists before finishing.</p>}</div>}
-function RuleTags({p}:{p:Rules}){const f=festivalById(p.preset);return <div className="tags">{f&&<span className="preset-tag">{f.name}</span>}<span>{label(p.days,p.preset)}</span>{f&&<span>{f.stageCap} {f.stageCap===1?"stage":"stages"} max</span>}{p.genre&&<span><Lock size={13}/>{festivalGenre(p.genre,p.preset)}</span>}{p.era&&<span><Lock size={13}/>{eraLabel(p.era)}</span>}</div>}
+function RuleTags({p}:{p:Rules}){const f=festivalById(p.preset);return <div className="tags">{f&&<span className="preset-tag">{f.name}</span>}<span>{label(p.days,p.preset)}</span>{f&&<span>{f.stageCap} {f.stageCap===1?"stage":"stages"} max</span>}{p.genre&&<span><Lock size={13}/>{festivalGenre(p.genre,p.preset)}</span>}{p.era&&<span><Lock size={13}/>{eraLabel(p.era)}</span>}{p.geo&&<span><Lock size={13}/>{geographyLabel(p.geo)}</span>}</div>}
 function SmileLogo(){return <svg width="32" height="32" viewBox="0 0 40 40" fill="none" aria-hidden="true"><g fill="currentColor"><ellipse cx="10" cy="19" rx="4.5" ry="3.4" transform="rotate(-25 10 19)"/><ellipse cx="26" cy="19" rx="4.5" ry="3.4" transform="rotate(-25 26 19)"/></g><path d="M14 18V5c0 4 5 5 7 8M30 18V5c0 4 5 5 7 8" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/><path d="M7 27c7 9 19 9 26 0" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg>}
 function DayTabs({p,active,setActive}:{p:Plan;active:number;setActive:(d:number)=>void}){return p.days>1?<nav className={"day-tabs"+(p.days>3?" many-days":"")} aria-label="Festival days">{names(p.days,p.preset).map((day,i)=><button key={day} className={active===i?"selected":""} aria-pressed={active===i} onClick={()=>setActive(i)}>{day}<span>{p.acts.filter(a=>a.day===i).length}</span></button>)}</nav>:null}
 
@@ -342,7 +356,7 @@ export default function ConcertLe(){
   function clearSearch(){request.current++;setBusy(false);setRandomBusy(false);setQuery("");setResults([]);setError("");setManual(false);setShake(false);setPredicting(false);setDidYouMean(false);didMean.current=false;submitted.current=""}
   function home(){preloadRun.current++;setPreloading(false);setSwapId(null);clearSearch();setEditing(null);resetPlaylist();setNotice("");history.replaceState(null,"",location.pathname+location.search);setView("home")}
   function setup(p?:Plan){
-    setSwapId(null);clearSearch();setNotice("");setSetupReturn(view==="shared"?"shared":"home");setChallenge(!!p);setRules(p?{days:p.days,budget:p.budget,genre:p.genre,preset:p.preset,era:p.era}:{days:1,budget:DAILY,genre:""});setBudgetText(num(p?p.budget:DAILY));setLocked(!!p?.genre);setName(p?.preset?"My "+(festivalById(p.preset)?.name||"Festival"):"Dreamfest!");setView("setup")
+    setSwapId(null);clearSearch();setNotice("");setSetupReturn(view==="shared"?"shared":"home");setChallenge(!!p);setRules(p?{days:p.days,budget:p.budget,genre:p.genre,preset:p.preset,era:p.era,geo:p.geo}:{days:1,budget:DAILY,genre:""});setBudgetText(num(p?p.budget:DAILY));setLocked(!!p?.genre);setName(p?.preset?"My "+(festivalById(p.preset)?.name||"Festival"):"Dreamfest!");setView("setup")
   }
   function openHistory(f:FestivalPreset,back:"festivals"|"setup"){
     setNotice("");setHistoryPreset(f);setHistoryBack(back);setView("history");window.scrollTo({top:0});
@@ -371,7 +385,7 @@ export default function ConcertLe(){
     if(!Number.isSafeInteger(b)||b<1||b>(rules.preset?PRESET_MAX:MAX)){setNotice("Enter a listener budget between 1 and 1,000,000,000.");return}
     if(locked&&!rules.genre){setNotice("Choose a genre or turn off the genre lock.");return}
     if(plan&&plan.acts.length&& !window.confirm("Starting a new concert replaces the draft saved on this device. Continue?"))return;
-    enterBuilder({days:rules.days,budget:b,genre:locked?rules.genre:"",preset:rules.preset,era:rules.preset?undefined:rules.era,name:name.trim()||"Dreamfest!",acts:[],stages:Array.from({length:rules.days},()=>1)})
+    enterBuilder({days:rules.days,budget:b,genre:locked?rules.genre:"",preset:rules.preset,era:rules.preset?undefined:rules.era,geo:rules.preset?undefined:rules.geo,name:name.trim()||"Dreamfest!",acts:[],stages:Array.from({length:rules.days},()=>1)})
   }
   function retargetSearch(){
     // Keep the typed artist, suggestions and manual details when changing destination.
@@ -411,6 +425,7 @@ export default function ConcertLe(){
       fail(a.manual||!a.genres.length?"Genre could not be verified. Only verified "+p.genre+" artists can join this festival.":a.name+" doesn't match the "+p.genre+" genre lock.");return false
     }
     if(!canBookEra(a,p.era)){fail("Artist activity could not be verified for "+eraLabel(p.era!)+".");return false}
+    if(!canBookGeography(a,p.geo)){fail(a.geoEvidence?a.name+" doesn't match the "+geographyLabel(p.geo!)+" geography lock.":"Artist origin could not be verified.");return false}
     const used=cost(p),nextCost=uniqueCost(remaining)+a.listeners;
     if(nextCost>p.budget&&(!target||nextCost>=used)){fail("Over budget! "+a.name+" needs "+num(Math.max(0,nextCost-p.budget))+" more listeners."+ (target?" The original artist is unchanged.":""),true);return false}
     if(target){
@@ -424,6 +439,7 @@ export default function ConcertLe(){
     update({...p,acts:[...p.acts,{...a,stage:s,start,duration}]});resetPlaylist();clearSearch();setBookingStart(null);setNotice(a.name+" added to "+names(p.days,p.preset)[a.day]+", "+stageTitle(p,a.day,s)+" at "+time(start)+".");setTimelineFocus({day:a.day,stage:s,minute:start});return true
   }
   function openManual(reason:string,n=query){
+    if(current.current?.geo){fail("Only artists with verified origin in "+geographyLabel(current.current.geo)+" can be booked.");setManual(false);return}
     if(current.current?.era){fail("Only artists with verified activity in "+eraLabel(current.current.era)+" can be booked.");setManual(false);return}
     if(current.current?.genre){fail("This genre-locked festival only accepts Spotify artists with verified "+current.current.genre+" genre metadata.");setManual(false);return}
     setManualReason(reason);setManualName(n.trim().slice(0,100));setManualCost("");setManualGenre("");setManual(true);setResults([]);setPredicting(false);setDidYouMean(false)
@@ -462,7 +478,7 @@ export default function ConcertLe(){
     if(exact.length===1)return exact[0];
     throw Error(exact.length?"Multiple Spotify artists share that name. Search and select the intended artist.":"Artist not found on Spotify.");
   }
-  async function candidate(r:Result,day:number,era?:Era):Promise<Candidate>{
+  async function candidate(r:Result,day:number,era?:Era,geo?:Geography):Promise<Candidate>{
     const resolved=await resolveResult(r);
     // Both independent checks run together rather than making the listener
     // lookup wait for the external music-history lookup.
@@ -473,9 +489,15 @@ export default function ConcertLe(){
       const exact=new Set(list.filter(x=>keyOf(x.name)===keyOf(entry.name)).map(x=>x.id));
       return exact.size===1&&exact.has(resolved.id);
     },()=>false)):Promise.resolve(false);
+    const origin=geo?catalogOrigin(entry):undefined;
+    const curatedOrigin=origin&&await identity?origin:undefined;
+    // Reject a known mismatch before spending a live listener-count lookup.
+    if(geo&&curatedOrigin&&!geographyMatches(curatedOrigin,geo))throw Error(resolved.name+" doesn't match the "+geographyLabel(geo)+" geography lock.");
     const curated=era?datedActivity(entry,era):undefined;
     const reportTask=era?(curated?identity.then(same=>same?{eligible:true,evidence:curated}:getEra(resolved.id,era)):getEra(resolved.id,era)):Promise.resolve(undefined);
-    const [data,report]=await Promise.all([getArtist(resolved.id),reportTask]);
+    const geoTask=geo?(curatedOrigin?Promise.resolve(curatedOrigin):getGeography(resolved.id)):Promise.resolve(undefined);
+    const [data,report,geoEvidence]=await Promise.all([getArtist(resolved.id),reportTask,geoTask]);
+    if(geo&&!geographyMatches(geoEvidence,geo))throw Error(resolved.name+" doesn't match the "+geographyLabel(geo)+" geography lock.");
     let eraEvidence:EraEvidence|undefined;
     if(era){
       if(!report?.eligible||!validEvidence(report.evidence)||!canBookEra({eraEvidence:report.evidence} as Candidate,era)){
@@ -490,16 +512,16 @@ export default function ConcertLe(){
     // Catalog genre tags cover crossover acts and fill gaps in provider tags.
     // Preserve the provider's ordering for the poster's primary genre.
     const genres=[...new Set([...supplied,...(entry&&await identity?entry.genres:[])])];
-    return {id:resolved.id,name:typeof data.name==="string"?data.name:resolved.name,listeners:Math.trunc(listeners),genres,image:result(data)?.image||resolved.image,eraEvidence,day};
+    return {id:resolved.id,name:typeof data.name==="string"?data.name:resolved.name,listeners:Math.trunc(listeners),genres,image:result(data)?.image||resolved.image,eraEvidence,geoEvidence,day};
   }
   async function detail(r:Result,day:number,seq:number){
     try{
-      const a=await candidate(r,day,current.current?.era);
+      const a=await candidate(r,day,current.current?.era,current.current?.geo);
       if(request.current===seq)book(a);
     }catch(e){if(request.current===seq){
       const message=e instanceof Error?e.message:"Could not look up this artist.";
       fail(message);
-      if(!current.current?.genre&&!current.current?.era&&!message.startsWith("Multiple Spotify"))openManual(message,r.name);
+      if(!current.current?.genre&&!current.current?.era&&!current.current?.geo&&!message.startsWith("Multiple Spotify"))openManual(message,r.name);
       // For an ambiguous local name, let users select the actual Spotify result.
       if(r.local&&message.startsWith("Multiple Spotify")){
         try{const list=await lookup(r.name);if(request.current===seq)setResults(list.filter(x=>normalize(x.name)===normalize(r.name)))}catch{}
@@ -514,11 +536,12 @@ export default function ConcertLe(){
     if(budget<=0){fail("No listener budget remaining.",true);return}
     const seq=++request.current,day=active;
     submitted.current=normalize(query);setError("");setNotice("");setResults([]);setManual(false);setDidYouMean(false);setPredicting(false);setBusy(true);setRandomBusy(true);
-    const missKey=(a:CatalogArtist)=>[p.genre,p.era?.from,p.era?.to,keyOf(a.name)].join(":");
-    const scored=randomPool({era:p.era,genre:p.genre,preset:p.preset,budget,booked:new Set(p.acts.map(a=>keyOf(a.name))),
+    const missKey=(a:CatalogArtist)=>[p.genre,p.era?.from,p.era?.to,p.geo,keyOf(a.name)].join(":");
+    const scored=randomPool({era:p.era,geo:p.geo,genre:p.genre,preset:p.preset,budget,booked:new Set(p.acts.map(a=>keyOf(a.name))),
       warm:a=>!!a.id&&((artistCache.get(a.id)?.until??0)>Date.now()),
       recentFailure:a=>(randomMisses.get(missKey(a))??0)>Date.now()
-    }).slice(0,p.era||p.genre?8:5);
+    }).slice(0,p.era||p.genre||p.geo?8:5);
+    if(!scored.length){setBusy(false);setRandomBusy(false);fail(p.geo?"No more Random artists indexed for "+geographyLabel(p.geo)+". Try searching for an artist.":"No more artists in the Random pool. Try searching.");return}
     function rememberMiss(a:CatalogArtist){
       randomMisses.set(missKey(a),Date.now()+90_000);
       if(randomMisses.size>240)randomMisses.delete(randomMisses.keys().next().value!);
@@ -535,7 +558,7 @@ export default function ConcertLe(){
       const launch=()=>{
         if(next>=scored.length||pending.size>=2||request.current!==seq)return;
         const index=next++,entry=scored[index];
-        pending.set(index,candidate(localResult(entry),day,p.era).then(artist=>({index,artist}),()=>({index})));
+        pending.set(index,candidate(localResult(entry),day,p.era,p.geo).then(artist=>({index,artist}),()=>({index})));
       };
       launch();
       while(pending.size){
@@ -554,7 +577,7 @@ export default function ConcertLe(){
         const live=current.current;if(!live)return;
         const liveTarget=swapId?live.acts.find(x=>x.id===swapId):undefined;
         const rest=liveTarget?live.acts.filter(x=>artistKey(x)!==artistKey(liveTarget)):live.acts;
-        if(!canBookGenre(a,live.genre,live.preset)||!canBookEra(a,live.era)){rememberMiss(scored[completed.index]);launch();continue}
+        if(!canBookGenre(a,live.genre,live.preset)||!canBookEra(a,live.era)||!canBookGeography(a,live.geo)){rememberMiss(scored[completed.index]);launch();continue}
         if(live.acts.some(x=>artistKey(x)===artistKey(a)||x.id===a.id)||uniqueCost(rest)+a.listeners>live.budget){launch();continue}
         if(!liveTarget){
           const duration=defaultDuration(a.listeners,live.budget),s=Math.min(stage,live.stages[day]-1),close=closeOf(live);
@@ -593,6 +616,7 @@ export default function ConcertLe(){
   function addManual(e:FormEvent){
     e.preventDefault();const p=current.current;if(!p)return;
     if(aliases.has(manualName.trim().toLowerCase())){special(active);return}
+    if(p.geo){fail("Manual artists cannot be verified against the geography lock.");return}
     if(p.era){fail("Manual artists cannot be verified against the era lock.");return}
     if(p.genre){fail("Manual artists cannot be verified against the "+p.genre+" genre lock.");return}
     const n=Number(manualCost.replace(/,/g,""));
@@ -678,6 +702,7 @@ export default function ConcertLe(){
         <div className="genre-lock"><label className="check-label"><input type="checkbox" checked={locked} disabled={challenge} onChange={e=>{setLocked(e.target.checked);if(e.target.checked&&!rules.genre)setRules({...rules,genre:"Rock"})}}/><span><b>Lock genre</b></span><Lock size={18}/></label>
         {locked&&<label>Genre<select value={rules.genre} disabled={challenge} onChange={e=>setRules({...rules,genre:e.target.value})}>{GENRES.map(g=><option key={g} value={g}>{g==="Electronic"?"Electronic (EDM)":g}</option>)}</select></label>}</div>
         {!selectedFestival&&<EraPicker value={rules.era} onChange={era=>setRules(r=>({...r,era}))} disabled={challenge}/>}
+        {!selectedFestival&&<GeographyPicker value={rules.geo} onChange={geo=>setRules(r=>({...r,geo}))} disabled={challenge}/>}
         <label>Concert name<input placeholder="Dreamfest!" maxLength={65} value={name} onChange={e=>setName(e.target.value)} required/></label>
         {notice&&<p role="alert" className="error"><CircleAlert size={16}/>{notice}</p>}<button className="primary" type="submit" disabled={preloading}>{selectedFestival?"Start empty":challenge?"Start building":"Start building"}<ArrowRight size={19}/></button>{selectedFestival&&selectedFestival.id!=="woodstock"&&<button className="secondary preload-button" type="button" disabled={preloading} onClick={()=>preloadFestival(selectedFestival,name,Number(budgetText.replace(/,/g,"")))}><CalendarDays size={18}/>{preloading?"Preloading…":"Preload historical lineup"}<ArrowRight size={18}/></button>}
       </form></div></section>:
@@ -695,7 +720,7 @@ export default function ConcertLe(){
         <form className={"search-form"+(shake?" shake":"")} onSubmit={search}><div className="search-field"><Search size={20}/><input ref={searchRef} aria-label="Search for an artist" placeholder="Search artists…" maxLength={100} value={query} onChange={e=>{request.current++;submitted.current="";const value=e.target.value;setQuery(value);setBusy(false);setRandomBusy(false);setResults(previous=>mergeSuggestions(value,[],previous));setError("");setNotice("");setManual(false);setDidYouMean(false);setPredicting(false)}} required/><button type="button" className="clear" aria-label="Clear search" onClick={clearSearch}>{query&&<X size={17}/>}</button></div><button className="primary" disabled={busy||!query.trim()} type="submit">{busy&&!randomBusy?"Searching…":swapArtist?"Find replacement":"Search"}</button><button className="secondary random-button" type="button" disabled={busy} onClick={randomArtist} aria-label="Pick a random eligible artist"><Shuffle size={17}/>{randomBusy?"Picking…":"Random"}</button></form>
         {error&&<div className="error" role="alert"><CircleAlert size={16}/>{error}</div>}{notice&&<div className="notice" role="status"><Check size={15}/>{notice}</div>}
         {predicting&&!results.length&&<p className="predicting" role="status">Finding artists…</p>}{didYouMean&&results.length>0&&<p className="did-you-mean" role="status">Did you mean one of these artists?</p>}{results.length>0&&<div className="search-results predictive-results">{results.map(r=><button key={r.id} disabled={busy} onClick={()=>addResult(r)}><Avatar a={r}/><strong>{r.name}</strong><span><Plus size={18}/> {swapArtist?"Swap":"Book"}</span></button>)}</div>}
-        {!manual&&!displayed.genre&&!displayed.era&&query.trim()&&!busy&&<button className="text-button" onClick={()=>openManual("Add artist manually")}><Plus size={16}/> Add manually</button>}
+        {!manual&&!displayed.genre&&!displayed.era&&!displayed.geo&&query.trim()&&!busy&&<button className="text-button" onClick={()=>openManual("Add artist manually")}><Plus size={16}/> Add manually</button>}
         {manual&&<form className="manual" onSubmit={addManual}><div className="manual-head"><h3>{manualReason}</h3><button type="button" aria-label="Close manual artist form" onClick={()=>setManual(false)}><X size={18}/></button></div><div className="manual-fields"><label>Artist name<input value={manualName} onChange={e=>setManualName(e.target.value)} required maxLength={100}/></label><label>Listener cost<input value={manualCost} onChange={e=>{const s=e.target.value.replace(/[^0-9]/g,"");if(s.length<=10)setManualCost(s?num(Number(s)):"")}} inputMode="numeric" placeholder="e.g. 500,000" required/></label><label>{displayed.genre?"Confirm genre (self-reported)":"Genre (optional)"}<select value={manualGenre} onChange={e=>setManualGenre(e.target.value)}><option value="">Choose genre</option>{(displayed.genre?[displayed.genre]:GENRES).map(g=><option key={g}>{g}</option>)}</select></label></div><button type="submit" className="secondary"><Plus size={17}/> {swapArtist?"Confirm swap":"Add artist to "+names(displayed.days,displayed.preset)[active]}</button></form>}
         <DayTabs p={displayed} active={active} setActive={selectDay}/>
         </div>:null}

@@ -46,3 +46,24 @@ const picked=rock[0];
 assert(!randomPool({...opts,booked:new Set([keyOf(picked.name)])}).some(a=>a.name===picked.name));
 assert(!randomPool({...opts,recentFailure:a=>a.name===picked.name}).slice(0,8).some(a=>a.name===picked.name));
 console.log('Discovery tests passed:',anchors.length,'dated 1970s artists;',chosen.size,'different first picks in 100 runs; era, genre, duplicate and cooldown checks passed.');
+const {catalogOrigin}=require('../app/artist-catalog.ts');
+const {validGeography,validGeoEvidence,geographyMatches,canBookGeography,geographyLabel}=require('../app/geography.ts');
+for(const a of CATALOG)assert(validGeoEvidence(catalogOrigin(a)),a.name);
+for(const [name,geo] of [['Queen','GB'],['The Beatles','europe'],['Bad Bunny','latin-america'],['BTS','east-asia'],['Rihanna','caribbean'],['AC/DC','AU'],['Dua Lipa','AL'],['Tyla','ZA'],['Björk','IS'],['Atif Aslam','PK']]){
+  assert(geographyMatches(catalogOrigin(catalogArtist(name)),geo),name+' '+geo);
+}
+assert(!geographyMatches(catalogOrigin(catalogArtist('Taylor Swift')),'GB'));
+assert(!geographyMatches(catalogOrigin(catalogArtist('BTS')),'latin-america'));
+assert(!validGeography('__proto__'));
+assert(!validGeography('nonsense'));
+assert.equal(geographyLabel('GB'),'United Kingdom');
+assert(!canBookGeography({manual:true,geoEvidence:catalogOrigin(catalogArtist('Queen'))},'GB'));
+assert(!canBookGeography({},'GB'));
+assert(canBookGeography({special:true},'GB'));
+assert(canBookGeography({geoEvidence:catalogOrigin(catalogArtist('Queen'))},'GB'));
+for(const geo of ['GB','europe','latin-america','JP','KR','africa','ZA']){
+  assert(randomPool({...opts,era:undefined,geo}).slice(0,8).every(a=>geographyMatches(catalogOrigin(a),geo)),geo);
+}
+const britishRock=randomPool({...opts,geo:'GB',genre:'Rock'}).slice(0,8);
+assert(britishRock.length===8&&britishRock.every(a=>geographyMatches(catalogOrigin(a),'GB')&&a.genres.includes('Rock')&&datedActivity(a,era)));
+console.log('Geography tests passed:',CATALOG.length,'artists with origin data; region, country, combined locks, manual rejection and special act checks.');
